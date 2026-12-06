@@ -21,7 +21,7 @@ Aplicación web de banca de demostración construida con **Vite** y **Tailwind C
 
 ```bash
 git clone https://github.com/meta-aii/banco-app-meta.git
-cd app-banco-meta
+cd banco-app-meta
 git switch develop
 npm install
 ```
