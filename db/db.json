@@ -1,0 +1,247 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Laura Gómez",
+      "document": "1000000001",
+      "birthDate": "1998-05-14",
+      "email": "laura@correo.com",
+      "phone": "3000000000",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-10T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Carlos Ramírez",
+      "document": "1000000002",
+      "birthDate": "1990-11-02",
+      "email": "carlos@correo.com",
+      "phone": "3010000000",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-11T09:30:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Andrés Gómez",
+      "document": "1000000003",
+      "birthDate": "1988-03-21",
+      "email": "andres@correo.com",
+      "phone": "3020000000",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-12T11:15:00Z"
+    },
+    {
+      "id": 4,
+      "name": "Ana Torres",
+      "document": "1000000004",
+      "birthDate": "2012-06-20",
+      "email": "ana@correo.com",
+      "phone": "3030000000",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-13T15:40:00Z"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "userId": 1,
+      "number": "4001234567",
+      "type": "savings",
+      "balance": 1500000,
+      "status": "active",
+      "createdAt": "2026-01-10T10:05:00Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "number": "4007654321",
+      "type": "current",
+      "balance": 850000,
+      "status": "active",
+      "createdAt": "2026-01-10T10:08:00Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "number": "4101234567",
+      "type": "savings",
+      "balance": 2300000,
+      "status": "active",
+      "createdAt": "2026-01-11T09:35:00Z"
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "number": "4107654321",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-01-11T09:40:00Z"
+    },
+    {
+      "id": 5,
+      "userId": 3,
+      "number": "4201234567",
+      "type": "savings",
+      "balance": 640000,
+      "status": "blocked",
+      "createdAt": "2026-01-12T11:20:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 2000000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 2000000,
+      "date": "2026-11-01T09:00:00Z"
+    },
+    {
+      "id": 2,
+      "accountId": 3,
+      "type": "deposit",
+      "amount": 2500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 2500000,
+      "date": "2026-11-02T08:45:00Z"
+    },
+    {
+      "id": 3,
+      "accountId": 2,
+      "type": "deposit",
+      "amount": 500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 500000,
+      "date": "2026-11-03T11:20:00Z"
+    },
+    {
+      "id": 4,
+      "accountId": 4,
+      "type": "deposit",
+      "amount": 100000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 100000,
+      "date": "2026-11-04T10:00:00Z"
+    },
+    {
+      "id": 5,
+      "accountId": 1,
+      "type": "withdrawal",
+      "amount": 300000,
+      "description": "Retiro en cajero automático",
+      "targetAccount": null,
+      "balanceAfter": 1700000,
+      "date": "2026-11-05T14:30:00Z"
+    },
+    {
+      "id": 6,
+      "accountId": 5,
+      "type": "deposit",
+      "amount": 1290000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 1290000,
+      "date": "2026-11-06T09:10:00Z"
+    },
+    {
+      "id": 7,
+      "accountId": 3,
+      "type": "transfer_out",
+      "amount": 300000,
+      "description": "Transferencia a Laura Gómez",
+      "targetAccount": "4001234567",
+      "balanceAfter": 2200000,
+      "date": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": 8,
+      "accountId": 1,
+      "type": "transfer_in",
+      "amount": 300000,
+      "description": "Transferencia recibida de Carlos Ramírez",
+      "targetAccount": "4101234567",
+      "balanceAfter": 2000000,
+      "date": "2026-11-07T12:00:00Z"
+    },
+    {
+      "id": 9,
+      "accountId": 4,
+      "type": "withdrawal",
+      "amount": 100000,
+      "description": "Retiro total de la cuenta",
+      "targetAccount": null,
+      "balanceAfter": 0,
+      "date": "2026-11-08T15:30:00Z"
+    },
+    {
+      "id": 10,
+      "accountId": 5,
+      "type": "transfer_out",
+      "amount": 650000,
+      "description": "Transferencia a Laura Gómez",
+      "targetAccount": "4007654321",
+      "balanceAfter": 640000,
+      "date": "2026-11-09T17:00:00Z"
+    },
+    {
+      "id": 11,
+      "accountId": 2,
+      "type": "transfer_in",
+      "amount": 650000,
+      "description": "Transferencia recibida de Andrés Gómez",
+      "targetAccount": "4201234567",
+      "balanceAfter": 1150000,
+      "date": "2026-11-09T17:00:00Z"
+    },
+    {
+      "id": 12,
+      "accountId": 2,
+      "type": "withdrawal",
+      "amount": 300000,
+      "description": "Retiro en cajero automático",
+      "targetAccount": null,
+      "balanceAfter": 850000,
+      "date": "2026-11-12T08:30:00Z"
+    },
+    {
+      "id": 13,
+      "accountId": 1,
+      "type": "transfer_out",
+      "amount": 500000,
+      "description": "Transferencia a Carlos Ramírez",
+      "targetAccount": "4101234567",
+      "balanceAfter": 1500000,
+      "date": "2026-11-15T16:45:00Z"
+    },
+    {
+      "id": 14,
+      "accountId": 3,
+      "type": "transfer_in",
+      "amount": 500000,
+      "description": "Transferencia recibida de Laura Gómez",
+      "targetAccount": "4001234567",
+      "balanceAfter": 2700000,
+      "date": "2026-11-15T16:45:00Z"
+    },
+    {
+      "id": 15,
+      "accountId": 3,
+      "type": "withdrawal",
+      "amount": 400000,
+      "description": "Retiro en cajero automático",
+      "targetAccount": null,
+      "balanceAfter": 2300000,
+      "date": "2026-11-20T13:15:00Z"
+    }
+  ]
+}

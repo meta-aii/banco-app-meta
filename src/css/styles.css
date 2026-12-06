@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("../assets/fonts/Gilroy-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("../assets/fonts/Gilroy-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --brand-yellow: #FFDC00;
+  --brand-yellow-hover: #E6C600;
+  --brand-yellow-soft: #FFFBEB;
+
+  --brand-navy: #032A55;
+  --brand-navy-hover: #021E3A;
+
+  --brand-white: #FFFFFF;
+  --brand-surface: #F4F7FA;
+  --brand-border: #DCE4EE;
+
+  --brand-text-main: #032A55;
+  --brand-text-muted: #52677D;
+
+  --brand-income: #059669;
+  --brand-expense: #DC2626;
+  --brand-warning: #D97706;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: "Gilroy", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-weight: 300;
+
+    background-color: var(--brand-surface);
+    color: var(--brand-text-main);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 800;
+    color: var(--brand-navy);
+  }
+
+  ::selection {
+    background-color: var(--brand-yellow);
+    color: var(--brand-navy);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand-yellow);
+    outline-offset: 2px;
+  }
+}
