@@ -4,12 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Banco Meta AI</title>
+    <link rel="stylesheet" href="src/css/styles.css">
   </head>
   <body>
-    <main id="app" class="min-h-screen flex flex-col items-center justify-center gap-4 p-4 text-center">
-      <h1 class="text-4xl">Banco Meta AI</h1>
-      <p class="text-brand-muted">Aplicación en desarrollo</p>
+
+
+    <main id="app" class="min-h-screen flex flex-col items-center justify-between gap-4 p-4 text-center">
+      <h1 class="text-6xl  ">BitBank</h1>
+      <form action="submit" class="grid grid-cols-1 gap-10">
+        <div class="grid grid-cols-1 gap-2">
+          <label for="">Documento</label>
+          <input type="text" inputmode="numeric" class="border-b focus:border-brand-yellow w-sm">
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <label for="">Contraseña</label>
+          <input type="password" class="border-b focus:border-brand-yellow w-sm">
+        </div>
+      </form>
+      <div class="grid gap-1">
+        <button class="border border-transparent rounded-4xl bg-brand-yellow-hover min-w-sm p-0.5 pointer font-bold text-lg hover:scale-110 transform duration-200" type="submit">Continuar</button>
+        <button type="submit" class="border border-transparent rounded-4xl hover:text-brand-yellow-hover  p-0.5 font-semibold transition-colors duration-200">Se parte de BitBank...</button>
+      </div>
     </main>
+
+  
 
     <script type="module" src="/src/js/main.js"></script>
   </body>
