@@ -71,7 +71,8 @@ app-banco-meta/
 │   └── js/
 │       ├── api.js                 # Cliente de la API (usuarios, cuentas, movimientos)
 │       ├── config.js              # URL base de la API
-│       └── main.js                # Punto de entrada: importa los estilos
+│       ├── main.js                # Punto de entrada: importa los estilos
+│       └── session.js             # Guard, almacenamiento y cierre de sesión
 ├── .gitignore                     # Archivos que no se suben al repositorio
 ├── index.html                     # Documento base (pantalla de bienvenida)
 ├── package.json                   # Dependencias y scripts
