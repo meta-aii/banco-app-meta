@@ -3,31 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Banco Meta AI</title>
-    <link rel="stylesheet" href="src/css/styles.css">
+    <meta
+      name="description"
+      content="Inicia sesión en BigBank para consultar tus cuentas y movimientos bancarios."
+    />
+    <meta name="theme-color" content="#032A55" />
+    <title>Iniciar sesión | BigBank</title>
+    <link rel="stylesheet" href="/src/css/styles.css" />
   </head>
   <body>
+    <main id="app" class="min-h-screen flex flex-col items-center justify-center gap-8 p-4 text-center">
+      <header>
+         <h1 id="login-title" class="text-6xl">Big<span class="bg-brand-navy text-brand-yellow px-3 py-1.5 rounded-lg ml-1.5">Bank</span></h1>
+        <p class="mt-5 text-brand-text-muted">Accede a tu banca en línea de forma segura.</p>
+      </header>
 
+      <section aria-labelledby="login-title" class="grid gap-8">
+        <form id="login-form" class="grid grid-cols-1 gap-8" aria-describedby="login-description">
+          <p id="login-description" class="sr-only">
+            Ingresa tu documento de identidad y contraseña para continuar.
+          </p>
 
-    <main id="app" class="min-h-screen flex flex-col items-center justify-between gap-4 p-4 text-center">
-      <h1 class="text-6xl  ">BitBank</h1>
-      <form action="submit" class="grid grid-cols-1 gap-10">
-        <div class="grid grid-cols-1 gap-2">
-          <label for="">Documento</label>
-          <input type="text" inputmode="numeric" class="border-b focus:border-brand-yellow w-sm">
-        </div>
-        <div class="grid grid-cols-1 gap-2">
-          <label for="">Contraseña</label>
-          <input type="password" class="border-b focus:border-brand-yellow w-sm">
-        </div>
-      </form>
-      <div class="grid gap-1">
-        <button class="border border-transparent rounded-4xl bg-brand-yellow-hover min-w-sm p-0.5 pointer font-bold text-lg hover:scale-110 transform duration-200" type="submit">Continuar</button>
-        <button type="submit" class="border border-transparent rounded-4xl hover:text-brand-yellow-hover  p-0.5 font-semibold transition-colors duration-200">Se parte de BitBank...</button>
-      </div>
+          <div class="grid grid-cols-1 gap-2 text-start">
+            <label for="document">Documento</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="document"
+              name="document"
+              autocomplete="username"
+              required
+              class="border-b focus:border-brand-yellow w-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 gap-2 text-start">
+            <label for="password">Contraseña</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              required
+              class="border-b focus:border-brand-yellow w-sm"
+            />
+          </div>
+
+          <button
+            id="continuar"
+            class="border border-transparent rounded-4xl bg-brand-yellow-hover min-w-sm p-2 pointer font-bold text-lg hover:scale-105 transform duration-200"
+            type="submit"
+          >
+            Continuar
+          </button>
+        </form>
+
+        <a
+          id="irregistro"
+          href="/src/pages/register.html"
+          class="border border-transparent rounded-4xl hover:text-brand-yellow-hover p-0.5 font-semibold transition-colors duration-200"
+        >
+          Sé parte de BigBank...
+        </a>
+      </section>
     </main>
-
-  
 
     <script type="module" src="/src/js/main.js"></script>
   </body>
