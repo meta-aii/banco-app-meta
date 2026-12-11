@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Consulta y administra tus cuentas de ahorro y corriente en BigBank."
+    />
+    <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
+    <meta name="theme-color" content="#F4F7FA">
+    <title>Cuentas | BigBank</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="cuentas" class="min-h-screen bg-brand-surface text-brand-text">
+    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-muted">BigBank</p>
+          <h1 class="mt-1 text-2xl">Cuentas</h1>
+        </div>
+
+        <div
+          class="grid h-10 w-10 place-items-center rounded-full bg-brand-yellow text-sm font-extrabold text-brand-navy"
+          data-user-initials
+          aria-hidden="true"
+        >BB</div>
+      </header>
+
+      <main class="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-3xl bg-brand-yellow-soft text-brand-navy" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7">
+            <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+            <path d="M3 10h18" />
+            <path d="M7 15h3.5" />
+          </svg>
+        </span>
+
+        <h2 class="text-xl">Aquí verás tus cuentas</h2>
+        <p class="max-w-xs text-sm leading-relaxed text-brand-muted">
+          Estamos preparando esta sección para que puedas administrar tus productos BigBank.
+        </p>
+        <span class="rounded-full border border-brand-border bg-brand-white px-3.5 py-1.5 text-[11px] font-bold text-brand-muted">
+          Próximamente
+        </span>
+      </main>
+    </div>
+
+    <script type="module" src="../js/layout.js"></script>
+</body>
+</html>
