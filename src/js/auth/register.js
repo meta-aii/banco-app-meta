@@ -2,7 +2,7 @@ import {
     findUserByEmail,
     findUserByDocument,
     createUser
-} from "./api.js";
+} from "../api.js";
 import Swal from "sweetalert2";
 
 const UserName = document.getElementById("name");

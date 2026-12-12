@@ -1,6 +1,6 @@
 import Swal from "sweetalert2";
-import { findUserByDocument } from "./api.js";
-import { setSession } from "./session.js";
+import { findUserByDocument } from "../api.js";
+import { setSession } from "../session.js";
 
 const DASHBOARD_URL = "/src/pages/dashboard.html"; 
 
