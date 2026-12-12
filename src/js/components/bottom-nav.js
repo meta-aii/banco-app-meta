@@ -3,25 +3,25 @@ import "animate.css";
 
 const ICONS = {
   inicio: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[22px] w-[22px]">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5.5 w-5.5">
       <path d="M3.5 10.2 12 3.5l8.5 6.7" />
       <path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h3.25V15h3.5v5.5H17a1.5 1.5 0 0 0 1.5-1.5V9.5" />
     </svg>`,
   cuentas: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[22px] w-[22px]">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5.5 w-5.5">
       <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
       <path d="M3 10h18" />
       <path d="M7 15h3.5" />
     </svg>`,
   transacciones: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[22px] w-[22px]">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5.5 w-5.5">
       <path d="M4 7.5h13" />
       <path d="m14.5 5 3 2.5-3 2.5" />
       <path d="M20 16.5H7" />
       <path d="m9.5 14-3 2.5 3 2.5" />
     </svg>`,
   perfil: `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[22px] w-[22px]">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5.5 w-5.5">
       <circle cx="12" cy="8" r="3.5" />
       <path d="M5 20a7 7 0 0 1 14 0" />
     </svg>`,
@@ -121,8 +121,8 @@ export function renderBottomNav() {
     "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center";
 
   nav.innerHTML = `
-    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-[0_18px_45px_-18px_rgba(3,42,85,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-brand-white/90 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-none lg:border-r lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-brand-border/70 lg:bg-brand-white/95 lg:px-2.5 lg:py-4 lg:shadow-xs">
-      <a href="./dashboard.html" data-nav-brand class="mb-8 hidden items-baseline text-[22px] font-extrabold tracking-tight text-brand-navy lg:mb-6 lg:inline-flex" aria-label="BigBank, ir al inicio">
+    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-[0_18px_45px_-18px_rgba(3,42,85,0.35)] backdrop-blur-md supports-backdrop-filter:bg-brand-white/90 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-none lg:border-r lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-brand-border/70 lg:bg-brand-white/95 lg:px-2.5 lg:py-4 lg:shadow-xs">
+      <a href="./dashboard.html" data-nav-brand class="mb-8 hidden items-baseline text-5.5 font-extrabold tracking-tight text-brand-navy lg:mb-6 lg:inline-flex" aria-label="BigBank, ir al inicio">
         Big<span class="ml-1 rounded-lg bg-brand-navy px-2 py-0.5 text-brand-yellow">Bank</span>
       </a>
 
