@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -68,6 +68,36 @@
             </div>
           </section>
         </div>
+
+        <section aria-labelledby="products-title">
+          <header class="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="products-title" class="text-lg tracking-tight lg:text-xl">Mis productos</h2>
+              <p class="mt-1 text-xs text-brand-muted lg:text-sm">
+                Tus cuentas BigBank en un vistazo
+              </p>
+            </div>
+
+            <a
+              href="./cuentas.html"
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand-border bg-brand-white px-3 py-1.5 text-xs font-bold text-brand-navy shadow-[0_8px_20px_-16px_rgba(3,42,85,0.6)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-navy/20 hover:bg-brand-yellow-soft lg:px-3.5 lg:py-2 lg:text-sm"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="h-3.5 w-3.5">
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+              Abrir cuenta
+            </a>
+          </header>
+
+          <div data-accounts-cards aria-live="polite" aria-busy="true" class="mt-4">
+            <div class="product-cards grid grid-cols-2 gap-3 md:gap-5">
+              <div class="mb-2 h-44 w-full min-w-0 animate-pulse rounded-[1.25rem] bg-brand-border/40 md:mb-0 md:h-52 lg:h-56"></div>
+              <div class="h-44 w-full min-w-0 animate-pulse rounded-[1.25rem] bg-brand-border/40 md:h-52 lg:h-56"></div>
+            </div>
+          </div>
+        </section>
+
         <div class="grid gap-5 lg:grid-cols-2 lg:items-start">
           <!-- El resto de secciones  -->
         </div>
@@ -76,6 +106,6 @@
       <p class="mt-10 text-center text-[11px] text-brand-muted lg:hidden">BigBank · Tu banca en línea</p>
     </div>
 
-    <script type="module" src="../js/dashboard.js"></script>
+    <script type="module" src="../js/dashboard/dashboard.js"></script>
 </body>
 </html>
