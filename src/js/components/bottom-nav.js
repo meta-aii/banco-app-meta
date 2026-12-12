@@ -1,4 +1,6 @@
-// Barra de navegación inferior compartida por las vistas privadas.
+// Barra de navegación compartida por las vistas privadas.
+import "animate.css";
+
 const ICONS = {
   inicio: `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-[22px] w-[22px]">
@@ -56,7 +58,7 @@ function renderItem(item, activePage) {
   const isActive = item.id === activePage;
 
   return `
-    <li class="min-w-0">
+    <li class="min-w-0 lg:w-auto">
       <a
         href="${item.href}"
         ${isActive ? 'aria-current="page"' : ""}
@@ -65,7 +67,7 @@ function renderItem(item, activePage) {
         }"
       >
         <span
-          class="grid h-10 w-10 place-items-center rounded-2xl transition-all duration-300 ${
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-300 ${
             isActive
               ? "-translate-y-0.5 bg-brand-yellow text-brand-navy shadow-[0_10px_22px_-10px_rgba(255,220,0,0.95)]"
               : "bg-transparent group-hover:bg-brand-surface group-active:scale-90"
@@ -73,13 +75,38 @@ function renderItem(item, activePage) {
         >
           ${item.icon}
         </span>
-        <span class="w-full truncate text-[10.5px] leading-none ${
+        <span data-nav-label class="w-full truncate text-[10.5px] leading-none lg:w-auto ${
           isActive ? "font-extrabold" : "font-semibold"
         }">
           ${item.label}
         </span>
       </a>
     </li>`;
+}
+
+function setupDesktopHover(nav) {
+  const panel = nav.firstElementChild;
+  let closeTimer;
+
+  const open = () => {
+    window.clearTimeout(closeTimer);
+    nav.classList.add("is-open");
+  };
+
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => nav.classList.remove("is-open"), 160);
+  };
+
+  panel?.addEventListener("mouseenter", open);
+  panel?.addEventListener("mouseleave", scheduleClose);
+
+  nav.addEventListener("focusin", open);
+  nav.addEventListener("focusout", scheduleClose);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") nav.classList.remove("is-open");
+  });
 }
 
 export function renderBottomNav() {
@@ -94,11 +121,34 @@ export function renderBottomNav() {
     "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center";
 
   nav.innerHTML = `
-    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-[0_18px_45px_-18px_rgba(3,42,85,0.35)] backdrop-blur-md supports-backdrop-filter:bg-brand-white/90">
-      <ul class="grid grid-cols-4 items-stretch">
+    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-[0_18px_45px_-18px_rgba(3,42,85,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-brand-white/90 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-none lg:border-r lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-brand-border/70 lg:bg-brand-white/95 lg:px-2.5 lg:py-4 lg:shadow-xs">
+      <a href="./dashboard.html" data-nav-brand class="mb-8 hidden items-baseline text-[22px] font-extrabold tracking-tight text-brand-navy lg:mb-6 lg:inline-flex" aria-label="BigBank, ir al inicio">
+        Big<span class="ml-1 rounded-lg bg-brand-navy px-2 py-0.5 text-brand-yellow">Bank</span>
+      </a>
+
+      <ul class="mx-auto grid w-full max-w-md grid-cols-4 items-stretch lg:mx-0 lg:flex lg:max-w-none lg:flex-col lg:gap-1">
         ${NAV_ITEMS.map((item) => renderItem(item, activePage)).join("")}
       </ul>
     </div>`;
 
   document.body.appendChild(nav);
+  setupDesktopHover(nav);
+
+  const panel = nav.firstElementChild;
+  const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+  const entrance = isDesktop ? "animate__fadeInLeft" : "animate__fadeInUp";
+  panel.classList.add("animate__animated", entrance);
+  panel.style.setProperty("--animate-duration", "700ms");
+  panel.style.animationTimingFunction = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  panel.addEventListener(
+    "animationend",
+    (event) => {
+      if (event.target !== panel) return;
+      panel.classList.remove("animate__animated", entrance);
+      panel.style.removeProperty("--animate-duration");
+      panel.style.removeProperty("animation-timing-function");
+    },
+    { once: true },
+  );
 }

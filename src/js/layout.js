@@ -7,6 +7,7 @@ export const user = await requireAuth("/index.html");
 
 if (user) {
   renderBottomNav();
+  document.body.classList.add("has-app-nav");
 
   const name = String(user.name ?? "").trim() || "Cliente BigBank";
   const initials =
