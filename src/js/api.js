@@ -9,17 +9,17 @@ export async function getUsers() {
 }
 
 export async function findUserByEmail(email) {
-  const res = await fetch(`${API_URL}/users?email=${encodeURIComponent(email)}`);
+  const res = await fetch(`${API_URL}/users?email:contains=${encodeURIComponent(email)}`);
   if (!res.ok) throw new Error("No se pudo buscar el usuario por correo");
   const users = await res.json();
-  return users[0] ?? null;
+  return users.find((user) => user.email === email) ?? null;
 }
 
 export async function findUserByDocument(document) {
-  const res = await fetch(`${API_URL}/users?document=${encodeURIComponent(document)}`);
+  const res = await fetch(`${API_URL}/users?document:contains=${encodeURIComponent(document)}`);
   if (!res.ok) throw new Error("No se pudo buscar el usuario por documento");
   const users = await res.json();
-  return users[0] ?? null;
+  return users.find((user) => user.document === document) ?? null;
 }
 
 export async function createUser(user) {
