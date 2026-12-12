@@ -80,3 +80,120 @@
 input{
   outline: none;
 }
+
+/* En escritorio: aside de todo el alto, pegado a la izquierda.
+   La marca y los iconos siempre están visibles; al pasar el mouse solo
+   aparecen las etiquetas y el aside se expande suavemente. */
+@media (min-width: 1024px) {
+  body.has-app-nav {
+    padding-left: 8.5rem; /* ancho del aside colapsado */
+  }
+
+  nav[data-app-nav] {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    justify-content: flex-start;
+    transform: none;
+  }
+
+  nav[data-app-nav] > div {
+    width: 8.5rem;
+    height: 100%;
+    transition:
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 280ms ease,
+      background-color 280ms ease;
+  }
+
+  nav[data-app-nav].is-open > div {
+    width: 15rem;
+    box-shadow: 12px 0 40px -24px rgba(3, 42, 85, 0.55);
+  }
+
+  /* La marca no desaparece: está siempre visible. */
+  nav[data-app-nav] [data-nav-brand] {
+    display: inline-flex;
+  }
+
+  nav[data-app-nav] li {
+    width: 100%;
+  }
+
+  /* Ítems en fila: icono a la izquierda y etiqueta que se revela. */
+  nav[data-app-nav] li > a {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.75rem;
+    text-align: left;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      gap 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  nav[data-app-nav].is-open li > a {
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  nav[data-app-nav] a[aria-current="page"] {
+    background-color: transparent;
+  }
+
+  nav[data-app-nav].is-open a[aria-current="page"] {
+    background-color: var(--brand-yellow-soft);
+  }
+
+  nav[data-app-nav] a:hover {
+    background-color: var(--brand-surface);
+  }
+
+  nav[data-app-nav].is-open a[aria-current="page"]:hover {
+    background-color: var(--brand-yellow-soft);
+  }
+
+  /* El icono activo ya no "salta" en escritorio. */
+  nav[data-app-nav] li > a > span:first-child {
+    transform: none;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  /* Las etiquetas son lo único que aparece al expandir. */
+  nav[data-app-nav] [data-nav-label] {
+    width: auto;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    transition:
+      max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease 60ms;
+  }
+
+  nav[data-app-nav].is-open [data-nav-label] {
+    max-width: 12rem;
+    opacity: 1;
+  }
+}
+
+/* Respeta la preferencia de movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+  nav[data-app-nav],
+  nav[data-app-nav] > div,
+  nav[data-app-nav] li > a,
+  nav[data-app-nav] li > a > span:first-child,
+  nav[data-app-nav] [data-nav-label] {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
