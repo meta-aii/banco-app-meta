@@ -72,10 +72,10 @@ registerForm.addEventListener("submit", async (event) => {
         edad--;
     }
 
-    if (edad < 18) {
+        if (edad < 18) {
         Swal.fire({
             title: "Edad no permitida",
-            text: "Debes tener al menos 18 años para registrarte.",
+            text: "Debes ser mayor de 18 años para registrarte. Acércate a la oficina más cercana para recibir asesoría.",
             icon: "error",
             confirmButtonText: "Entendido"
         });
