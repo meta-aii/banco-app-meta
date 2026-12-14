@@ -1,51 +1,106 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Consulta y administra tus cuentas de ahorro y corriente en BigBank."
-    />
+    <meta name="description" content="Gestiona tus cuentas y consulta sus movimientos en BigBank." />
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
-    <meta name="theme-color" content="#F4F7FA">
-    <title>Cuentas | BigBank</title>
-    <link rel="stylesheet" href="../css/styles.css">
-</head>
-<body data-page="cuentas" class="min-h-screen bg-brand-surface text-brand-text">
-    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8">
+    <meta name="theme-color" content="#F4F7FA" />
+    <title>Mis cuentas | BigBank</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body data-page="cuentas" class="min-h-screen bg-brand-surface text-brand-text">
+    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8 md:max-w-xl lg:max-w-5xl lg:px-8 lg:pb-10 lg:pt-10">
       <header class="flex items-center justify-between gap-4">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-muted">BigBank</p>
-          <h1 class="mt-1 text-2xl">Cuentas</h1>
-        </div>
+        <a
+          href="./dashboard.html"
+          class="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-white px-3.5 py-1.5 text-xs font-bold text-brand-navy transition hover:bg-brand-yellow-soft lg:text-sm"
+        >
+          ← Volver al inicio
+        </a>
 
         <div
           class="grid h-10 w-10 place-items-center rounded-full bg-brand-yellow text-sm font-extrabold text-brand-navy"
           data-user-initials
           aria-hidden="true"
-        >BB</div>
+        >
+          BB
+        </div>
       </header>
 
-      <main class="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-        <span class="grid h-16 w-16 place-items-center rounded-3xl bg-brand-yellow-soft text-brand-navy" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7">
-            <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
-            <path d="M3 10h18" />
-            <path d="M7 15h3.5" />
-          </svg>
-        </span>
+      <main class="mt-8 flex flex-1 flex-col gap-6 lg:gap-8">
+        <div>
+          <p class="text-sm text-brand-muted" data-user-subtitle>Productos financieros</p>
+          <h1 class="mt-1 text-[28px] font-extrabold tracking-tight text-brand-navy lg:text-[38px]">
+            Mis cuentas
+          </h1>
+        </div>
 
-        <h2 class="text-xl">Aquí verás tus cuentas</h2>
-        <p class="max-w-xs text-sm leading-relaxed text-brand-muted">
-          Estamos preparando esta sección para que puedas administrar tus productos BigBank.
-        </p>
-        <span class="rounded-full border border-brand-border bg-brand-white px-3.5 py-1.5 text-[11px] font-bold text-brand-muted">
-          Próximamente
-        </span>
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <!-- Lista de cuentas -->
+          <section aria-labelledby="accounts-list-title" class="space-y-3 lg:col-span-5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 id="accounts-list-title" class="text-base font-bold text-brand-navy lg:text-lg">
+                Cuentas asociadas
+              </h2>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  data-accounts-previous
+                  aria-label="Ver cuenta anterior"
+                  aria-controls="accounts-list"
+                  class="grid h-9 w-9 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition hover:bg-brand-yellow-soft disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  data-accounts-next
+                  aria-label="Ver cuenta siguiente"
+                  aria-controls="accounts-list"
+                  class="grid h-9 w-9 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition hover:bg-brand-yellow-soft disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div
+              id="accounts-list"
+              class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
+              role="region"
+              aria-roledescription="carrusel"
+              aria-label="Tus cuentas"
+              aria-live="polite"
+              tabindex="0"
+            ></div>
+          </section>
+
+          <!-- Detalle individual y movimientos -->
+          <section aria-labelledby="account-detail-title" class="space-y-4 lg:col-span-7">
+            <h2 id="account-detail-title" class="text-base font-bold text-brand-navy lg:text-lg">
+              Detalle y movimientos
+            </h2>
+
+            <div id="account-detail" class="rounded-2xl border border-brand-border bg-brand-white p-5 shadow-2xs">
+              <p class="text-sm text-brand-muted">Selecciona una cuenta para consultar su detalle.</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-brand-navy">Movimientos de la cuenta</h3>
+                <span id="transactions-count" class="text-xs text-brand-muted"></span>
+              </div>
+              <div id="transactions-list" class="space-y-2.5" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
 
-    <script type="module" src="../js/layout.js"></script>
-</body>
+    <script type="module" src="../js/cuentas.js"></script>
+  </body>
 </html>
