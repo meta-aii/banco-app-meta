@@ -5,6 +5,7 @@ import {
   renderAccountsLoading,
   renderAccountsSection,
 } from "./dashboardAccounts.js";
+import { loadRecentActivity } from "./dashboardActivity.js";
 
 function setText(selector, value) {
   document.querySelectorAll(selector).forEach((element) => {
@@ -39,6 +40,8 @@ async function loadDashboard() {
     );
 
     renderAccountsSection(accounts);
+    
+    const recentTransactions = await loadRecentActivity(accounts);
   } catch (error) {
     console.error("No se pudo cargar la información del usuario:", error);
     renderAccountsError(loadDashboard);
