@@ -22,6 +22,7 @@ export function renderRecentActivity(transactions) {
     const container = document.querySelector("[data-recent-activity]");
 
     if (!container) return;
+    container.replaceChildren();
 
     if (!transactions.length) {
         container.textContent = "No tienes movimientos recientes.";
@@ -30,16 +31,21 @@ export function renderRecentActivity(transactions) {
 
     transactions.forEach((transaction) => {
         const movement = document.createElement("div");
-        movement.classList.add("activity-item");
+        movement.classList.add("activity-item", "border-b", "border-brand-border", "py-3");
 
         const description = document.createElement("p");
         description.textContent = transaction.description;
-        movement.appendChild(description);
 
         const amount = document.createElement("span");
         amount.textContent = formatMoney(transaction.amount);
-        movement.appendChild(amount);
 
+        if (transaction.type === "deposit" || transaction.type === "transfer_in") {
+            amount.classList.add("text-brand-income");
+        } else {
+            amount.classList.add("text-brand-expense");
+        }
+
+        movement.append(amount, description);
         container.appendChild(movement);
     });
 }
