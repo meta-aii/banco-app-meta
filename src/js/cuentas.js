@@ -1,5 +1,6 @@
 import Swal from "sweetalert2";
-import { getAccountsByUser, getTransactionsByAccount } from "./api.js";
+import { getAccountsByUser, getTransactionsByAccount, updateAccount } from "./api.js";
+import { isAccountBlocked } from "./accountStatus.js";
 import { user } from "./layout.js";
 
 const accountsListEl = document.getElementById("accounts-list");
@@ -24,6 +25,14 @@ const STATUS_META = {
 const OUTFLOW_TYPES = new Set(["withdrawal", "withdraw", "transfer_out", "debit"]);
 
 let selectedAccountId = null;
+
+let accounts = [];
+
+const LOCK_ICON = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
+    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+  </svg>`;
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat("es-CO", {
@@ -104,6 +113,7 @@ function renderAccounts(accounts) {
     const typeLabel = getAccountTypeLabel(account.type);
     const status = getAccountStatus(account.status);
     const statusKey = String(account.status || "active").toLowerCase();
+    const isLocked = statusKey === "blocked" || statusKey === "suspended";
     const isSavings = account.type === "savings";
     const accountNumber = String(account.number ?? "").replace(/\D/g, "");
     const lastFour = accountNumber.slice(-4) || "••••";
@@ -127,7 +137,7 @@ function renderAccounts(accounts) {
     card.innerHTML = `
       <span class="product-card__glow" aria-hidden="true"></span>
       <span class="product-card__hatch" aria-hidden="true"></span>
-      <span class="product-card__monogram" aria-hidden="true">BB</span>
+      <span class="product-card__monogram" aria-hidden="true">${isLocked ? LOCK_ICON : "BB"}</span>
       <span class="product-card__logo" aria-hidden="true">Big<span class="product-card__logo-accent">Bank</span></span>
 
       <span class="product-card__head relative z-10 flex items-center justify-between gap-3">
@@ -161,6 +171,25 @@ function renderAccounts(accounts) {
 
 function renderAccountDetail(account) {
   const status = getAccountStatus(account.status);
+  const statusKey = String(account.status ?? "active").trim().toLowerCase();
+  const canToggle = statusKey === "active" || statusKey === "blocked";
+  const isBlocked = statusKey === "blocked";
+
+  const toggleButton = !canToggle
+    ? ""
+    : `<button
+        type="button"
+        data-toggle-status
+        class="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          isBlocked
+            ? "bg-brand-navy text-brand-white hover:bg-brand-navy-hover"
+            : "border border-brand-expense/40 bg-brand-white text-brand-expense hover:bg-brand-expense/10"
+        }"
+      >
+        <span class="h-4 w-4 [&>svg]:h-full [&>svg]:w-full" aria-hidden="true">${LOCK_ICON}</span>
+        ${isBlocked ? "Desbloquear cuenta" : "Bloquear cuenta"}
+      </button>`;
+
   accountDetailEl.innerHTML = `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
@@ -173,14 +202,80 @@ function renderAccountDetail(account) {
       </div>
       <div>
         <span class="text-xs text-brand-muted block">Estado</span>
-        <strong class="text-base">${status.label}</strong>
+        <strong class="inline-flex items-center gap-1.5 text-base">
+          <span class="h-2 w-2 rounded-full ${status.dot}" aria-hidden="true"></span>
+          ${status.label}
+        </strong>
       </div>
       <div>
         <span class="text-xs text-brand-muted block">Saldo disponible</span>
         <strong class="text-lg text-brand-navy">${formatCurrency(account.balance)}</strong>
       </div>
     </div>
+    ${toggleButton}
   `;
+
+  accountDetailEl
+    .querySelector("[data-toggle-status]")
+    ?.addEventListener("click", (event) => {
+      toggleAccountStatus(account, event.currentTarget);
+    });
+}
+
+async function toggleAccountStatus(account, button) {
+  const willBlock = !isAccountBlocked(account);
+  const typeLabel = getAccountTypeLabel(account.type);
+  const lastFour = String(account.number ?? "").replace(/\D/g, "").slice(-4) || "••••";
+
+  const { isConfirmed } = await Swal.fire({
+    icon: "warning",
+    title: willBlock ? "¿Bloquear esta cuenta?" : "¿Desbloquear esta cuenta?",
+    text: willBlock
+      ? `La cuenta de ${typeLabel} terminada en ${lastFour} no podrá hacer depósitos, retiros ni transferencias, ni recibirlas, hasta que la desbloquees.`
+      : `La cuenta de ${typeLabel} terminada en ${lastFour} volverá a operar con normalidad.`,
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: willBlock ? "Sí, bloquear" : "Sí, desbloquear",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#032A55",
+  });
+
+  if (!isConfirmed) return;
+
+  button.disabled = true;
+
+  try {
+    const updated = await updateAccount(account.id, {
+      status: willBlock ? "blocked" : "active",
+    });
+
+    const index = accounts.findIndex((item) => String(item.id) === String(account.id));
+    if (index === -1) return;
+
+    accounts[index] = { ...accounts[index], status: updated.status };
+
+    const scrollLeft = accountsListEl.scrollLeft;
+    renderAccounts(accounts);
+    accountsListEl.scrollTo({ left: scrollLeft, behavior: "instant" });
+    renderAccountDetail(accounts[index]);
+
+    await Swal.fire({
+      icon: "success",
+      title: willBlock ? "Cuenta bloqueada" : "Cuenta desbloqueada",
+      timer: 1800,
+      showConfirmButton: false,
+    });
+  } catch (error) {
+    console.error("Error al actualizar el estado de la cuenta:", error);
+    button.disabled = false;
+
+    await Swal.fire({
+      icon: "error",
+      title: "No se pudo actualizar la cuenta",
+      text: "Inténtalo nuevamente.",
+      confirmButtonColor: "#032A55",
+    });
+  }
 }
 
 function renderTransactions(transactions, accountId) {
@@ -243,7 +338,7 @@ async function init() {
   if (!user?.id) return;
 
   try {
-    const accounts = await getAccountsByUser(user.id);
+    accounts = await getAccountsByUser(user.id);
     selectedAccountId = accounts[0]?.id ?? null;
     renderAccounts(accounts);
 
