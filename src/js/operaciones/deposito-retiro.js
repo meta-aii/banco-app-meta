@@ -1,32 +1,105 @@
-/**
- * PI-18 — Implementar Depósito y Retiro en cuentas propias.
- * Responsable: Juan Esteban.
- *
- * Objetivo:
- * Permitir que el usuario deposite dinero en una de sus cuentas o retire dinero
- * de ella, actualizando el saldo y registrando el movimiento correspondiente.
- *
- * Qué debe hacer este módulo:
- * - Exponer la lógica específica de depósito y retiro para que la página de
- *   operaciones la ejecute según el tipo seleccionado.
- * - Para depósito: aumentar el saldo de la cuenta y crear un movimiento
- *   type: "deposit".
- * - Para retiro: validar saldo suficiente, disminuir el saldo y crear un
- *   movimiento type: "withdrawal".
- * - Usar las funciones compartidas de core.js y las llamadas de api.js
- *   (updateAccount, createTransaction, etc.).
- * - Informar errores de validación o de API con un código/mensaje claro.
- *
- * Validaciones mínimas:
- * - La cuenta debe pertenecer al usuario autenticado.
- * - La cuenta debe estar activa (usar las reglas de accountStatus.js).
- * - El monto debe ser numérico y mayor que cero.
- * - En retiro, el monto no puede superar el saldo disponible.
- *
- * Criterios de aceptación:
- * - El saldo se actualiza correctamente en la base de datos.
- * - Se crea exactamente un movimiento por operación con fecha, monto y
- *   balanceAfter correctos.
- * - El dashboard y el historial reflejan la operación.
- * - Si falla la petición, el usuario recibe un error y no queda información corrupta.
- */
+import { createTransaction, updateAccount } from "../api.js";
+import { ensureAccountActive } from "../accountStatus.js";
+
+export function parseDepositWithdrawalAmount(rawAmount) {
+  if (typeof rawAmount === "string" && rawAmount.trim() === "") {
+    throw { codigo: "MONTO_INVALIDO", mensaje: "Ingresa un monto mayor que cero." };
+  }
+
+  const amount = Number(rawAmount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw { codigo: "MONTO_INVALIDO", mensaje: "Ingresa un monto mayor que cero." };
+  }
+
+  return amount;
+}
+
+export function validateDepositWithdrawalRequest({
+  tipo,
+  account,
+  authenticatedUserId,
+  rawAmount,
+}) {
+  if (tipo !== "deposit" && tipo !== "withdrawal") {
+    throw { codigo: "OPERACION_INVALIDA", mensaje: "Tipo de operación no válido." };
+  }
+
+  if (!account || String(account.userId) !== String(authenticatedUserId)) {
+    throw {
+      codigo: "CUENTA_NO_PERTENECE_USUARIO",
+      mensaje: "La cuenta seleccionada no pertenece al usuario autenticado.",
+    };
+  }
+
+  const amount = parseDepositWithdrawalAmount(rawAmount);
+  const balance = Number(account.balance ?? 0);
+
+  if (tipo === "withdrawal" && amount > balance) {
+    throw {
+      codigo: "SALDO_INSUFICIENTE",
+      mensaje: "El monto supera el saldo disponible de la cuenta.",
+    };
+  }
+
+  return amount;
+}
+
+export async function executeDepositOrWithdrawal({
+  tipo,
+  account,
+  authenticatedUserId,
+  rawAmount,
+}) {
+  const amount = validateDepositWithdrawalRequest({
+    tipo,
+    account,
+    authenticatedUserId,
+    rawAmount,
+  });
+
+  if (!(await ensureAccountActive(account, tipo))) {
+    return { ok: false, codigo: "CUENTA_BLOQUEADA" };
+  }
+
+  const originalBalance = Number(account.balance ?? 0);
+  const newBalance =
+    tipo === "deposit" ? originalBalance + amount : originalBalance - amount;
+
+  await updateAccount(account.id, { balance: newBalance });
+
+  try {
+    await createTransaction({
+      accountId: account.id,
+      type: tipo,
+      amount,
+      description:
+        tipo === "deposit"
+          ? `Depósito en cuenta •••• ${String(account.number ?? "").replace(/\D/g, "").slice(-4)}`
+          : `Retiro de cuenta •••• ${String(account.number ?? "").replace(/\D/g, "").slice(-4)}`,
+      targetAccount: null,
+      balanceAfter: newBalance,
+      date: new Date().toISOString(),
+    });
+  } catch (error) {
+    try {
+      await updateAccount(account.id, { balance: originalBalance });
+    } catch {
+      throw {
+        codigo: "ERROR_MULTI_PETICION",
+        mensaje: "La operación no pudo completarse y el saldo no pudo restaurarse.",
+        rollback: false,
+      };
+    }
+
+    throw {
+      codigo: "ERROR_MULTI_PETICION",
+      mensaje: "La operación no pudo registrarse. El saldo fue restaurado.",
+      rollback: true,
+    };
+  }
+
+  return {
+    ok: true,
+    balanceAfter: newBalance,
+  };
+}
