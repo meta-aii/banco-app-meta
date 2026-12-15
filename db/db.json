@@ -90,6 +90,24 @@
       "balance": 640000,
       "status": "blocked",
       "createdAt": "2026-01-12T11:20:00Z"
+    },
+    {
+      "userId": 2,
+      "number": "4024276540",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T15:33:33.600Z",
+      "id": 6
+    },
+    {
+      "userId": 2,
+      "number": "4020592269",
+      "type": "current",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T15:36:11.415Z",
+      "id": 7
     }
   ],
   "transactions": [
