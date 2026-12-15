@@ -1,13 +1,15 @@
 import Swal from "sweetalert2";
 import {
-  createTransaction,
   getAccountByNumber,
   getAccountsByUser,
-  updateAccount,
 } from "./api.js";
-import { ensureAccountActive, ensureTransferAllowed } from "./accountStatus.js";
+import { ensureTransferAllowed } from "./accountStatus.js";
 import { user } from "./layout.js";
 import { executeThirdPartyTransfer } from "./operaciones/transferencia-terceros.js";
+import {
+  executeDepositOrWithdrawal,
+  validateDepositWithdrawalRequest,
+} from "./operaciones/deposito-retiro.js";
 
 const OPERATIONS = {
   transferencia: {
@@ -153,14 +155,11 @@ function renderAccounts() {
 }
 
 function parseAmount() {
-  const amount = Math.round(Number(amountEl.value));
+  const amount = Number(amountEl.value);
   return Number.isFinite(amount) && amount > 0 ? amount : NaN;
 }
 
 async function runOperation(account, amount, destination) {
-  const now = new Date().toISOString();
-  const originBalance = Number(account.balance ?? 0);
-
   if (isTransfer) {
     const destinationLast4 = getLastFour(destination);
     const result = await executeThirdPartyTransfer({
@@ -181,21 +180,14 @@ async function runOperation(account, amount, destination) {
 
   const originLast4 = getLastFour(account);
   const isDeposit = operation.key === "deposito";
-  const newBalance = isDeposit ? originBalance + amount : originBalance - amount;
-
-  await updateAccount(account.id, { balance: newBalance });
-
-  await createTransaction({
-    accountId: account.id,
-    type: isDeposit ? "deposit" : "withdrawal",
-    amount,
-    description: isDeposit
-      ? `Depósito en cuenta •••• ${originLast4}`
-      : `Retiro de cuenta •••• ${originLast4}`,
-    targetAccount: null,
-    balanceAfter: newBalance,
-    date: now,
+  const result = await executeDepositOrWithdrawal({
+    tipo: isDeposit ? "deposit" : "withdrawal",
+    account,
+    authenticatedUserId: user.id,
+    rawAmount: amountEl.value,
   });
+
+  if (!result.ok) throw result;
 
   return isDeposit
     ? `Agregaste ${formatCurrency(amount)} a tu cuenta •••• ${originLast4}.`
@@ -216,16 +208,31 @@ async function handleSubmit(event) {
     return;
   }
 
-  if (!Number.isFinite(amount)) {
-    showError("Ingresa un monto mayor que cero.");
-    amountEl.focus();
-    return;
-  }
+  if (isTransfer) {
+    if (!Number.isFinite(amount)) {
+      showError("Ingresa un monto mayor que cero.");
+      amountEl.focus();
+      return;
+    }
 
-  if ((operation.key === "retiro" || isTransfer) && amount > Number(account.balance ?? 0)) {
-    showError("El monto supera el saldo disponible de la cuenta.");
-    amountEl.focus();
-    return;
+    if (amount > Number(account.balance ?? 0)) {
+      showError("El monto supera el saldo disponible de la cuenta.");
+      amountEl.focus();
+      return;
+    }
+  } else {
+    try {
+      validateDepositWithdrawalRequest({
+        tipo: operation.apiType,
+        account,
+        authenticatedUserId: user.id,
+        rawAmount: amountEl.value,
+      });
+    } catch (error) {
+      showError(error.mensaje ?? "Ingresa un monto válido.");
+      amountEl.focus();
+      return;
+    }
   }
 
   let destination = null;
@@ -260,8 +267,6 @@ async function handleSubmit(event) {
     }
 
     if (!(await ensureTransferAllowed(account, destination))) return;
-  } else if (!(await ensureAccountActive(account, operation.apiType))) {
-    return;
   }
 
   const destinationLabel = destination ? ` la cuenta •••• ${getLastFour(destination)}` : "";
@@ -308,7 +313,7 @@ async function handleSubmit(event) {
     await Swal.fire({
       icon: "error",
       title: "No se pudo completar la operación",
-      text: result?.mensaje ??
+      text: result?.mensaje ?? error?.mensaje ??
         "Inténtalo nuevamente. Verifica que el servidor de datos esté activo.",
       confirmButtonColor: "#032A55",
     });
