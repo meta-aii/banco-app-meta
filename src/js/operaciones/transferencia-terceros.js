@@ -1,8 +1,3 @@
-/**
- * PI-20 — Implementar Transferencia a terceros.
- * Responsable: Alejandro.
- */
-
 import {
   createTransaction,
   getAccountByNumber,
@@ -28,8 +23,10 @@ function createReference() {
 async function restoreAccount(accountId, originalBalance) {
   try {
     await updateAccount(accountId, { balance: originalBalance });
+    return true;
   } catch (error) {
     console.error("No se pudo revertir el saldo de la cuenta:", accountId, error);
+    return false;
   }
 }
 
@@ -39,8 +36,10 @@ async function restoreTransaction(transactionId) {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("No se pudo eliminar el movimiento");
+    return true;
   } catch (error) {
     console.error("No se pudo revertir el movimiento:", transactionId, error);
+    return false;
   }
 }
 
@@ -53,18 +52,22 @@ async function rollbackOperation({
   destinationUpdated,
   createdTransactions,
 }) {
+  const results = [];
+
   for (const transaction of [...createdTransactions].reverse()) {
     if (transaction?.id) {
-      await restoreTransaction(transaction.id);
+      results.push(await restoreTransaction(transaction.id));
     }
   }
 
   if (destinationUpdated) {
-    await restoreAccount(destination.id, destinationBalance);
+    results.push(await restoreAccount(destination.id, destinationBalance));
   }
   if (originUpdated) {
-    await restoreAccount(origin.id, originBalance);
+    results.push(await restoreAccount(origin.id, originBalance));
   }
+
+  return results.every(Boolean);
 }
 
 /**
@@ -206,7 +209,7 @@ export async function executeThirdPartyTransfer(input, destinationNumber, amount
       });
       if (destinationTransaction) createdTransactions.push(destinationTransaction);
     } catch (error) {
-      await rollbackOperation({
+      const rollbackCompleted = await rollbackOperation({
         origin,
         destination,
         originBalance,
@@ -219,8 +222,10 @@ export async function executeThirdPartyTransfer(input, destinationNumber, amount
       console.error("Error al completar la transferencia a terceros:", error);
       return failure(
         "ERROR_MULTI_PETICION",
-        "No se pudo completar la transferencia. Los saldos fueron restaurados.",
-        true,
+        rollbackCompleted
+          ? "No se pudo completar la transferencia. Los saldos fueron restaurados."
+          : "No se pudo completar la transferencia y la compensación falló. Contacta a soporte.",
+        rollbackCompleted,
       );
     }
 

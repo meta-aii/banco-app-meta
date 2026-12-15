@@ -1,4 +1,5 @@
 import { formatMoney } from "../dashboard/dashboardAccounts.js";
+import { openTransactionModal } from "./transaction-modal.js";
 
 const INCOMING_TYPES = new Set(["deposit", "transfer_in"]);
 
@@ -61,9 +62,15 @@ export function createTransactionRow(transaction, account) {
   const isIncoming = isIncomingTransaction(transaction);
   const accountMeta = getAccountMeta(account);
 
-  const row = document.createElement("div");
+  const row = document.createElement("button");
+  row.type = "button";
   row.className =
-    "activity-item flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0";
+    "activity-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg py-3.5 text-left transition-colors duration-150 hover:bg-brand-surface/60 first:pt-0 last:pb-0";
+  row.setAttribute("aria-haspopup", "dialog");
+  row.dataset.transactionId = transaction.id ?? "";
+  row.addEventListener("click", () => {
+    openTransactionModal(transaction, account);
+  });
 
   const left = document.createElement("div");
   left.className = "flex min-w-0 items-center gap-3";
