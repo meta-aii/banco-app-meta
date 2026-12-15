@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gestiona tus cuentas y consulta sus movimientos en BigBank." />
+    <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
+    <meta name="theme-color" content="#F4F7FA" />
+    <title>Mis cuentas | BigBank</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body data-page="cuentas" class="min-h-screen overflow-x-hidden bg-brand-surface text-brand-text">
+    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8 md:max-w-xl lg:max-w-5xl lg:px-8 lg:pb-10 lg:pt-10">
+      <header class="flex items-center justify-between gap-4">
+        <a
+          href="./dashboard.html"
+          class="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-white px-3.5 py-1.5 text-xs font-bold text-brand-navy transition hover:bg-brand-yellow-soft lg:text-sm"
+        >
+          ← Volver al inicio
+        </a>
+
+        <div
+          class="grid h-10 w-10 place-items-center rounded-full bg-brand-yellow text-sm font-extrabold text-brand-navy"
+          data-user-initials
+          aria-hidden="true"
+        >
+          BB
+        </div>
+      </header>
+
+      <main class="mt-8 flex flex-1 flex-col gap-6 lg:gap-8">
+        <div>
+          <p class="text-sm text-brand-muted" data-user-subtitle>Productos financieros</p>
+          <h1 class="mt-1 text-[28px] font-extrabold tracking-tight text-brand-navy lg:text-[38px]">
+            Mis cuentas
+          </h1>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-brand-muted">
+            Todas tus tarjetas en un solo lugar. Toca una para ver su información y movimientos.
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <!-- Lista de cuentas -->
+          <section aria-labelledby="accounts-list-title" class="min-w-0 space-y-4 lg:col-span-5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 id="accounts-list-title" class="text-base font-bold text-brand-navy lg:text-lg">
+                Cuentas asociadas
+              </h2>
+              <span
+                id="accounts-count"
+                class="rounded-full border border-brand-border bg-brand-white px-2.5 py-1 text-[11px] font-bold text-brand-muted"
+              >
+                0 cuentas
+              </span>
+            </div>
+
+            <div
+              id="accounts-list"
+              class="accounts-stack"
+              role="list"
+              aria-live="polite"
+              aria-label="Tus cuentas"
+            ></div>
+
+            <p class="flex items-center gap-1.5 text-xs text-brand-muted lg:hidden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5 shrink-0">
+                <path d="M12 19V5" />
+                <path d="m5 12 7-7 7 7" />
+              </svg>
+              Toca una tarjeta para elevar su detalle.
+            </p>
+
+            <button
+              type="button"
+              data-open-account
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-navy px-5 py-3 text-sm font-bold text-brand-white shadow-[0_14px_28px_-16px_rgba(3,42,85,0.9)] transition hover:-translate-y-0.5 hover:bg-brand-navy-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+                class="h-4 w-4"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Abrir cuenta nueva
+            </button>
+          </section>
+
+          <!-- Detalle individual y movimientos -->
+          <section
+            aria-labelledby="account-detail-title"
+            class="space-y-4 lg:col-span-7"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <h2 id="account-detail-title" class="text-base font-bold text-brand-navy lg:text-lg">
+                Detalle y movimientos
+              </h2>
+              <span id="account-detail-hint" class="text-xs text-brand-muted"></span>
+            </div>
+
+            <div
+              id="account-detail"
+              class="account-detail-card"
+              aria-live="polite"
+            >
+              <p class="text-sm text-brand-muted">Cargando tus cuentas...</p>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-brand-navy">Movimientos de la cuenta</h3>
+                <span id="transactions-count" class="text-xs text-brand-muted"></span>
+              </div>
+              <div id="transactions-list" class="space-y-2.5" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="../js/cuentas.js"></script>
+  </body>
+</html>

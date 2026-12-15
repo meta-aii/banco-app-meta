@@ -1,8 +1,8 @@
 # Banco Meta — App bancaria (demo)
 
-Aplicación web de banca de demostración construida con **Vite** y **Tailwind CSS v4**, que consume una API simulada con **json-server**. Permite consultar usuarios, cuentas de ahorro/corriente y movimientos (depósitos, retiros y transferencias).
+Aplicación web de banca de demostración construida con **Vite** y **Tailwind CSS v4**, que consume una API simulada con **json-server**. Permite iniciar sesión, registrarse, consultar cuentas y movimientos, abrir y administrar cuentas, y realizar operaciones bancarias básicas.
 
-> **Estado:** proyecto en desarrollo. Ya existen la capa de datos (`db/db.json` + `src/js/api.js`), los estilos base y una interfaz inicial en `index.html` (pantalla de bienvenida). Las vistas de login, cuentas y movimientos están pendientes.
+> **Estado:** primera integración estable de `develop` hacia `main`. La aplicación ya cuenta con autenticación, sesión protegida, dashboard, gestión de cuentas, historial de movimientos y pantalla de operaciones.
 
 ## Stack
 
@@ -11,6 +11,8 @@ Aplicación web de banca de demostración construida con **Vite** y **Tailwind C
 | [Vite](https://vite.dev/) | Servidor de desarrollo y build |
 | [Tailwind CSS v4](https://tailwindcss.com/) | Estilos y sistema de diseño |
 | [json-server](https://github.com/typicode/json-server) | API REST simulada a partir de `db/db.json` |
+| [SweetAlert2](https://sweetalert2.github.io/) | Alertas, confirmaciones y mensajes de resultado |
+| [Animate.css](https://animate.style/) | Animaciones de interfaz |
 
 ## Requisitos
 
@@ -20,9 +22,9 @@ Aplicación web de banca de demostración construida con **Vite** y **Tailwind C
 ## Instalación
 
 ```bash
-git clone https://github.com/meta-aii/banco-app-meta.git
+git clone [https://github.com/meta-aii/banco-app-meta.git](https://github.com/meta-aii/banco-app-meta.git)
 cd banco-app-meta
-git switch develop
+git switch main
 npm install
 ```
 
@@ -44,7 +46,7 @@ Queda disponible en `http://localhost:3000`.
 npm run dev
 ```
 
-Vite mostrará en consola la URL local (por defecto `http://localhost:5173`).
+Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La pantalla inicial es el login; ingresa con tu documento y contraseña.
 
 ### Scripts disponibles
 
@@ -54,6 +56,73 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`).
 | `npm run build` | Genera el build de producción en `dist/` |
 | `npm run preview` | Sirve localmente el build de producción |
 | `npm run api` | Levanta json-server en el puerto `3000` |
+
+## Funcionalidades implementadas
+
+### Autenticación y registro
+
+- Inicio de sesión con **documento** y **contraseña**.
+- Registro de nuevos usuarios con validación de:
+  - Campos obligatorios y formato de correo.
+  - Fecha de nacimiento no futura y mayoría de edad (18 años).
+  - Unicidad de correo electrónico y documento.
+- Creación de usuarios con rol `client` en `db/db.json`.
+- Mensajes de éxito y error con SweetAlert2.
+
+### Sesión y navegación
+
+- Sesión almacenada en `sessionStorage` y validada en las vistas privadas con `requireAuth`.
+- Redirección al login cuando no hay sesión activa.
+- Menú de sesión en el avatar con cierre de sesión y confirmación.
+- Navegación compartida:
+  - Barra inferior en móvil.
+  - Menú lateral en escritorio.
+  - Secciones: **Inicio**, **Cuentas**, **Transacciones** y **Perfil**.
+
+### Dashboard (Inicio)
+
+- Saludo dinámico según la hora del día, nombre e iniciales del usuario.
+- Saldo total consolidado y resumen de cuentas.
+- Tarjetas de cuentas con estado y saldo.
+- Accesos rápidos integrados a la tarjeta de saldo: **Transferir**, **Depositar**, **Retirar** e **Historial**.
+- Listado de los últimos 5 movimientos del usuario.
+- Estados de carga y error para la información de cuentas y actividad.
+
+### Gestión de cuentas
+
+- Listado de cuentas del usuario con tipo (ahorros/corriente), número enmascarado, saldo y estado.
+- Detalle individual de la cuenta seleccionada con su información y movimientos.
+- Bloqueo y desbloqueo de cuentas con confirmación previa y actualización inmediata.
+- Apertura de cuentas nuevas de ahorros o corriente, con generación de número de cuenta único y saldo inicial en `$0`.
+- Eliminación de cuentas con confirmación irreversible; también elimina los movimientos asociados a esa cuenta.
+- Contador de cuentas y estados vacíos cuando no hay cuentas registradas.
+
+### Operaciones
+
+- Pantalla de operaciones accesible desde los accesos rápidos:
+  - Depósito en cuentas propias.
+  - Retiro de cuentas propias.
+  - Transferencia a cuentas BigBank mediante número de cuenta.
+- Validaciones de monto, saldo disponible, cuenta destino existente y cuentas diferentes.
+- Validación de cuentas bloqueadas mediante `accountStatus.js`.
+- Confirmación previa con SweetAlert2 antes de ejecutar la operación.
+- Actualización de saldos y registro de movimientos (`deposit`, `withdrawal`, `transfer_in`, `transfer_out`).
+- Redirección al dashboard después de una operación exitosa.
+
+> El módulo de operaciones se encuentra en evolución. Las siguientes iteraciones (PI-18 a PI-21) contemplan la separación modular de la lógica, el manejo robusto de errores multi-petición con rollback y la generación de comprobantes.
+
+### Historial de movimientos
+
+- Resumen de ingresos y egresos totales.
+- Filtro de movimientos por todas las cuentas o por una cuenta específica.
+- Agrupación de movimientos por mes.
+- Filas de movimiento con descripción, cuenta asociada, fecha y monto.
+- Estados de carga, vacío y error.
+
+### Perfil
+
+- Vista de perfil con navegación y sesión activa.
+- Contenido marcado como **Próximamente** para futuras funcionalidades de datos personales y preferencias.
 
 ## Estructura del proyecto
 
@@ -65,21 +134,58 @@ app-banco-meta/
 │   └── db.json                    # Datos semilla (users, accounts, transactions)
 ├── src/
 │   ├── assets/
+│   │   ├── favicon.png
 │   │   └── fonts/                 # Fuentes Gilroy (Light y ExtraBold)
 │   ├── css/
-│   │   └── styles.css             # Tailwind, fuentes, variables de marca y base
-│   └── js/
-│       ├── api.js                 # Cliente de la API (usuarios, cuentas, movimientos)
-│       ├── config.js              # URL base de la API
-│       └── main.js                # Punto de entrada: importa los estilos
+│   │   └── styles.css             # Tailwind, fuentes, variables de marca y estilos
+│   ├── js/
+│   │   ├── accountStatus.js       # Reglas de cuentas bloqueadas y transferencias
+│   │   ├── api.js                 # Cliente de la API (usuarios, cuentas, movimientos)
+│   │   ├── config.js              # URL base de la API
+│   │   ├── cuentas.js             # Listado, detalle, apertura, bloqueo y eliminación de cuentas
+│   │   ├── layout.js              # Shell privado: sesión, navegación y menú de usuario
+│   │   ├── operaciones.js         # Formulario y ejecución de depósitos, retiros y transferencias
+│   │   ├── session.js             # Guard, almacenamiento y cierre de sesión
+│   │   ├── transacciones.js       # Historial, resumen y filtros de movimientos
+│   │   ├── auth/
+│   │   │   ├── login.js           # Inicio de sesión
+│   │   │   └── register.js        # Registro de usuarios
+│   │   ├── components/
+│   │   │   ├── bottom-nav.js      # Navegación inferior/lateral compartida
+│   │   │   └── transaction-row.js # Componente reutilizable de movimiento
+│   │   └── dashboard/
+│   │       ├── dashboard.js       # Carga general del dashboard
+│   │       ├── dashboardAccounts.js # Tarjetas de cuentas y saldo consolidado
+│   │       └── dashboardActivity.js # Últimos movimientos del usuario
+│   └── pages/
+│       ├── cuentas.html           # Mis cuentas
+│       ├── dashboard.html         # Inicio
+│       ├── operaciones.html       # Depósito, retiro y transferencia
+│       ├── perfil.html            # Perfil (próximamente)
+│       ├── register.html          # Registro de usuario
+│       └── transacciones.html     # Historial de movimientos
 ├── .gitignore                     # Archivos que no se suben al repositorio
-├── index.html                     # Documento base (pantalla de bienvenida)
+├── index.html                     # Login / punto de entrada
 ├── package.json                   # Dependencias y scripts
 ├── package-lock.json              # Versiones exactas de las dependencias
 ├── README.md                      # Documentación del proyecto
-├── tailwind.config.js             # Tema: fuentes, colores de marca
+├── tailwind.config.js             # Tema: fuentes y colores de marca
 └── vite.config.js                 # Plugin de Tailwind para Vite
 ```
+
+## Pantallas y rutas
+
+| Pantalla | Ruta | Descripción |
+| --- | --- | --- |
+| Login | `/index.html` | Inicio de sesión con documento y contraseña |
+| Registro | `/src/pages/register.html` | Creación de cuenta de usuario |
+| Dashboard | `/src/pages/dashboard.html` | Resumen de saldo, cuentas, movimientos y accesos rápidos |
+| Mis cuentas | `/src/pages/cuentas.html` | Gestión de cuentas y detalle de movimientos |
+| Operaciones | `/src/pages/operaciones.html?tipo=transferencia` | Transferencia entre cuentas |
+| Operaciones | `/src/pages/operaciones.html?tipo=deposito` | Depósito en cuenta propia |
+| Operaciones | `/src/pages/operaciones.html?tipo=retiro` | Retiro de cuenta propia |
+| Historial | `/src/pages/transacciones.html` | Movimientos, totales y filtros por cuenta |
+| Perfil | `/src/pages/perfil.html` | Perfil de usuario (próximamente) |
 
 ## Configuración de la API
 
@@ -98,8 +204,8 @@ json-server expone automáticamente los recursos de `db/db.json`:
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/users` | Lista de usuarios |
-| `GET` | `/users?email=...` | Busca usuario por correo |
-| `GET` | `/users?document=...` | Busca usuario por documento |
+| `GET` | `/users?email:contains=...` | Busca usuario por correo |
+| `GET` | `/users?document:contains=...` | Busca usuario por documento |
 | `POST` | `/users` | Crea un usuario |
 | `PATCH` | `/users/:id` | Actualiza un usuario |
 | `GET` | `/accounts` | Lista de cuentas |
@@ -107,11 +213,13 @@ json-server expone automáticamente los recursos de `db/db.json`:
 | `GET` | `/accounts?number=...` | Busca cuenta por número |
 | `POST` | `/accounts` | Crea una cuenta |
 | `PATCH` | `/accounts/:id` | Actualiza una cuenta |
+| `DELETE` | `/accounts/:id` | Elimina una cuenta |
 | `GET` | `/transactions` | Lista de movimientos |
 | `GET` | `/transactions?accountId=...` | Movimientos de una cuenta |
 | `POST` | `/transactions` | Registra un movimiento |
+| `DELETE` | `/transactions/:id` | Elimina un movimiento |
 
-El cliente ya implementa estos accesos en `src/js/api.js`.
+El cliente implementa estos accesos en `src/js/api.js`. La función `deleteAccount` elimina primero los movimientos asociados a la cuenta y después la cuenta.
 
 ## Modelo de datos
 
@@ -119,22 +227,35 @@ El cliente ya implementa estos accesos en `src/js/api.js`.
 - **accounts:** `id`, `userId`, `number`, `type` (`savings` | `current`), `balance`, `status` (`active` | `blocked`), `createdAt`
 - **transactions:** `id`, `accountId`, `type` (`deposit` | `withdrawal` | `transfer_in` | `transfer_out`), `amount`, `description`, `targetAccount`, `balanceAfter`, `date`
 
+> Los datos son de demostración y las contraseñas se almacenan en texto plano en `db/db.json`; este proyecto no debe usarse con información real.
+
 ## Usuarios de prueba
 
-Todos usan la contraseña `Demo1234*`:
+El inicio de sesión se realiza con **documento** y contraseña. Todos usan la contraseña `Demo1234*`:
 
-| Correo | Documento |
-| --- | --- |
-| `laura@correo.com` | `1000000001` |
-| `carlos@correo.com` | `1000000002` |
-| `andres@correo.com` | `1000000003` |
-| `ana@correo.com` | `1000000004` |
+| Nombre | Documento | Correo |
+| --- | --- | --- |
+| Laura Gómez | `1000000001` | `laura@correo.com` |
+| Carlos Ramírez | `1000000002` | `carlos@correo.com` |
+| Andrés Gómez | `1000000003` | `andres@correo.com` |
+| Ana Torres | `1000000004` | `ana@correo.com` |
 
 ## Diseño
 
 La identidad visual se define con variables CSS en `src/css/styles.css` y se expone a Tailwind como colores `brand.*` en `tailwind.config.js` (amarillo `#FFDC00`, azul marino `#032A55`, superficies y colores de ingreso/egreso).
 
 La tipografía es **Gilroy**, cargada con `@font-face` desde `src/assets/fonts/` (Light `300` y ExtraBold `800`), y registrada en `tailwind.config.js` como `font-gilroy`.
+
+La interfaz es responsive: navegación inferior en móvil, menú lateral en escritorio y componentes adaptados a partir de `lg`.
+
+## Equipo y responsabilidades
+
+| Integrante | Responsabilidad |
+| --- | --- |
+| Andrés Gómez | Líder, integración final y PI-21 (confirmación, manejo de errores y comprobante) |
+| Juan Esteban | PI-18 — Depósito y retiro en cuentas propias |
+| Felipe Gonzales | PI-19 — Transferencia entre cuentas propias |
+| Alejandro | PI-20 — Transferencia a terceros |
 
 ## Flujo de trabajo
 
@@ -155,15 +276,15 @@ El equipo trabaja con **Scrum** y gestiona las tareas en **Jira**.
 ```bash
 git switch develop
 git pull
-git switch -c feature/PI-2-descripcion
+git switch -c feature/PI-18-descripcion
 
 # después de programar
 git add .
-git commit -m "PI-2 feat: descripción corta"
-git push -u origin feature/PI-2-descripcion
+git commit -m "PI-18 feat: descripción corta"
+git push -u origin feature/PI-18-descripcion
 ```
 
-Luego se abre un Pull Request hacia `develop`, que necesita al menos una aprobación antes de unirse.
+Luego se abre un Pull Request hacia `develop`, que necesita al menos una aprobación antes de unirse. Para la integración final, el líder integra `develop` hacia `main`.
 
 ### Commits
 
