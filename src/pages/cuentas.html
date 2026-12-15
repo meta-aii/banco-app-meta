@@ -70,13 +70,21 @@
             </div>
             <div
               id="accounts-list"
-              class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
+              class="flex snap-x snap-mandatory touch-pan-x gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-2 py-3"
               role="region"
               aria-roledescription="carrusel"
               aria-label="Tus cuentas"
               aria-live="polite"
               tabindex="0"
             ></div>
+            <button
+              id="open-account-dialog"
+              type="button"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-navy px-4 py-2.5 text-sm font-bold text-brand-white shadow-sm transition hover:bg-brand-navy-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow"
+            >
+              <span aria-hidden="true" class="text-lg leading-none">+</span>
+              Abrir cuenta
+            </button>
           </section>
 
           <!-- Detalle individual y movimientos -->
@@ -99,6 +107,170 @@
           </section>
         </div>
       </main>
+
+      <dialog
+        id="new-account-dialog"
+        aria-labelledby="new-account-title"
+        aria-describedby="new-account-description"
+        class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-brand-border bg-brand-white p-0 text-brand-text shadow-2xl backdrop:bg-brand-navy/50"
+      >
+        <form id="new-account-form" class="space-y-6 p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-brand-muted">Nuevo producto</p>
+              <h2 id="new-account-title" class="mt-1 text-2xl font-extrabold text-brand-navy">
+                Abrir una cuenta
+              </h2>
+            </div>
+            <button
+              type="button"
+              data-close-account-dialog
+              aria-label="Cerrar ventana"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-brand-muted transition hover:bg-brand-surface hover:text-brand-navy"
+            >
+              <span aria-hidden="true" class="text-2xl leading-none">×</span>
+            </button>
+          </div>
+
+          <p id="new-account-description" class="text-sm leading-relaxed text-brand-muted">
+            Elige el tipo de cuenta que quieres abrir. La cuenta se creará activa y con saldo inicial de $0.
+          </p>
+
+          <div class="space-y-2">
+            <label for="new-account-type" class="text-sm font-bold text-brand-navy">
+              Tipo de cuenta
+            </label>
+            <select
+              id="new-account-type"
+              name="type"
+              required
+              class="w-full rounded-xl border border-brand-border bg-brand-white px-4 py-3 text-brand-text focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+            >
+              <option value="" selected disabled>Selecciona una opción</option>
+              <option value="savings">Cuenta de ahorros</option>
+              <option value="current">Cuenta corriente</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              data-close-account-dialog
+              class="rounded-full border border-brand-border px-5 py-2.5 text-sm font-bold text-brand-navy transition hover:bg-brand-surface"
+            >
+              Cancelar
+            </button>
+            <button
+              id="create-account-submit"
+              type="submit"
+              class="rounded-full bg-brand-yellow px-5 py-2.5 text-sm font-extrabold text-brand-navy transition hover:bg-brand-yellow-hover disabled:cursor-wait disabled:opacity-60"
+            >
+              Crear cuenta
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog
+        id="account-operation-dialog"
+        aria-labelledby="account-operation-title"
+        aria-describedby="account-operation-description"
+        class="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-brand-border bg-brand-white p-0 text-brand-text shadow-2xl backdrop:bg-brand-navy/50"
+      >
+        <form id="account-operation-form" class="space-y-6 p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p id="account-operation-source" class="text-sm font-semibold text-brand-muted"></p>
+              <h2 id="account-operation-title" class="mt-1 text-2xl font-extrabold text-brand-navy">
+                Registrar movimiento
+              </h2>
+            </div>
+            <button
+              type="button"
+              data-close-operation-dialog
+              aria-label="Cerrar ventana"
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-brand-muted transition hover:bg-brand-surface hover:text-brand-navy"
+            >
+              <span aria-hidden="true" class="text-2xl leading-none">×</span>
+            </button>
+          </div>
+
+          <p id="account-operation-description" class="text-sm leading-relaxed text-brand-muted">
+            Registra un depósito, retiro o transferencia para actualizar el saldo y el historial de la cuenta.
+          </p>
+
+          <div class="space-y-2">
+            <label for="account-operation-type" class="text-sm font-bold text-brand-navy">
+              Tipo de movimiento
+            </label>
+            <select
+              id="account-operation-type"
+              name="operation"
+              required
+              class="w-full rounded-xl border border-brand-border bg-brand-white px-4 py-3 text-brand-text focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+            >
+              <option value="deposit">Depósito</option>
+              <option value="withdrawal">Retiro</option>
+              <option value="transfer">Transferencia</option>
+            </select>
+          </div>
+
+          <div id="transfer-target-field" class="hidden space-y-2">
+            <label for="transfer-target-account" class="text-sm font-bold text-brand-navy">
+              Cuenta destino
+            </label>
+            <select
+              id="transfer-target-account"
+              name="targetAccount"
+              disabled
+              class="w-full rounded-xl border border-brand-border bg-brand-white px-4 py-3 text-brand-text focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+            >
+              <option value="" selected disabled>Selecciona una cuenta</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="account-operation-amount" class="text-sm font-bold text-brand-navy">
+              Monto
+            </label>
+            <input
+              id="account-operation-amount"
+              name="amount"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              required
+              placeholder="Ej. 50000"
+              class="w-full rounded-xl border border-brand-border bg-brand-white px-4 py-3 text-brand-text placeholder:text-brand-muted/60 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-yellow"
+            />
+            <p class="text-xs text-brand-muted">Ingresa el monto en pesos colombianos, sin decimales.</p>
+          </div>
+
+          <p
+            id="account-operation-error"
+            class="hidden rounded-xl bg-brand-expense/10 px-4 py-3 text-sm text-brand-expense"
+            role="alert"
+          ></p>
+
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              data-close-operation-dialog
+              class="rounded-full border border-brand-border px-5 py-2.5 text-sm font-bold text-brand-navy transition hover:bg-brand-surface"
+            >
+              Cancelar
+            </button>
+            <button
+              id="account-operation-submit"
+              type="submit"
+              class="rounded-full bg-brand-yellow px-5 py-2.5 text-sm font-extrabold text-brand-navy transition hover:bg-brand-yellow-hover disabled:cursor-wait disabled:opacity-60"
+            >
+              Registrar movimiento
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
 
     <script type="module" src="../js/cuentas.js"></script>

@@ -201,6 +201,7 @@ input{
   animation-delay: calc(var(--card-index, 0) * 90ms);
   transition:
     transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 180ms ease,
     box-shadow 320ms ease,
     border-color 320ms ease;
 }

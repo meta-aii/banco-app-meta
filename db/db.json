@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Laura Gómez",
       "document": "1000000001",
       "birthDate": "1998-05-14",
@@ -12,7 +12,7 @@
       "createdAt": "2026-01-10T10:00:00Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Carlos Ramírez",
       "document": "1000000002",
       "birthDate": "1990-11-02",
@@ -23,7 +23,7 @@
       "createdAt": "2026-01-11T09:30:00Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "name": "Andrés Gómez",
       "document": "1000000003",
       "birthDate": "1988-03-21",
@@ -34,7 +34,7 @@
       "createdAt": "2026-01-12T11:15:00Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "name": "Ana Torres",
       "document": "1000000004",
       "birthDate": "2012-06-20",
@@ -47,25 +47,25 @@
   ],
   "accounts": [
     {
-      "id": 1,
+      "id": "1",
       "userId": 1,
       "number": "4001234567",
       "type": "savings",
-      "balance": 1500000,
+      "balance": 1389000,
       "status": "active",
       "createdAt": "2026-01-10T10:05:00Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "userId": 1,
       "number": "4007654321",
       "type": "current",
-      "balance": 850000,
+      "balance": 961111,
       "status": "active",
       "createdAt": "2026-01-10T10:08:00Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "userId": 2,
       "number": "4101234567",
       "type": "savings",
@@ -74,7 +74,7 @@
       "createdAt": "2026-01-11T09:35:00Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "userId": 2,
       "number": "4107654321",
       "type": "savings",
@@ -83,18 +83,63 @@
       "createdAt": "2026-01-11T09:40:00Z"
     },
     {
-      "id": 5,
+      "id": "5",
       "userId": 3,
       "number": "4201234567",
       "type": "savings",
       "balance": 640000,
       "status": "blocked",
       "createdAt": "2026-01-12T11:20:00Z"
+    },
+    {
+      "userId": "1",
+      "number": "4987148179",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T00:16:35.608Z",
+      "id": "hHqTkvdkHv4"
+    },
+    {
+      "userId": "1",
+      "number": "4536634017",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T00:21:30.221Z",
+      "id": "3WdXZxFLGL0"
+    },
+    {
+      "userId": "1",
+      "number": "4171938236",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T00:28:09.862Z",
+      "id": "1NeHWQ2tBAQ"
+    },
+    {
+      "userId": "1",
+      "number": "4669305664",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T00:28:38.046Z",
+      "id": "d6RLOI0Q6bs"
+    },
+    {
+      "userId": "1",
+      "number": "4812862648",
+      "type": "current",
+      "balance": 999889,
+      "status": "active",
+      "createdAt": "2026-12-15T00:30:26.141Z",
+      "id": "A4yb-puYXGo"
     }
   ],
   "transactions": [
     {
-      "id": 1,
+      "id": "1",
       "accountId": 1,
       "type": "deposit",
       "amount": 2000000,
@@ -104,7 +149,7 @@
       "date": "2026-11-01T09:00:00Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "accountId": 3,
       "type": "deposit",
       "amount": 2500000,
@@ -114,7 +159,7 @@
       "date": "2026-11-02T08:45:00Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "accountId": 2,
       "type": "deposit",
       "amount": 500000,
@@ -124,7 +169,7 @@
       "date": "2026-11-03T11:20:00Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "accountId": 4,
       "type": "deposit",
       "amount": 100000,
@@ -134,7 +179,7 @@
       "date": "2026-11-04T10:00:00Z"
     },
     {
-      "id": 5,
+      "id": "5",
       "accountId": 1,
       "type": "withdrawal",
       "amount": 300000,
@@ -144,7 +189,7 @@
       "date": "2026-11-05T14:30:00Z"
     },
     {
-      "id": 6,
+      "id": "6",
       "accountId": 5,
       "type": "deposit",
       "amount": 1290000,
@@ -154,7 +199,7 @@
       "date": "2026-11-06T09:10:00Z"
     },
     {
-      "id": 7,
+      "id": "7",
       "accountId": 3,
       "type": "transfer_out",
       "amount": 300000,
@@ -164,7 +209,7 @@
       "date": "2026-11-07T12:00:00Z"
     },
     {
-      "id": 8,
+      "id": "8",
       "accountId": 1,
       "type": "transfer_in",
       "amount": 300000,
@@ -174,7 +219,7 @@
       "date": "2026-11-07T12:00:00Z"
     },
     {
-      "id": 9,
+      "id": "9",
       "accountId": 4,
       "type": "withdrawal",
       "amount": 100000,
@@ -184,7 +229,7 @@
       "date": "2026-11-08T15:30:00Z"
     },
     {
-      "id": 10,
+      "id": "10",
       "accountId": 5,
       "type": "transfer_out",
       "amount": 650000,
@@ -194,7 +239,7 @@
       "date": "2026-11-09T17:00:00Z"
     },
     {
-      "id": 11,
+      "id": "11",
       "accountId": 2,
       "type": "transfer_in",
       "amount": 650000,
@@ -204,7 +249,7 @@
       "date": "2026-11-09T17:00:00Z"
     },
     {
-      "id": 12,
+      "id": "12",
       "accountId": 2,
       "type": "withdrawal",
       "amount": 300000,
@@ -214,7 +259,7 @@
       "date": "2026-11-12T08:30:00Z"
     },
     {
-      "id": 13,
+      "id": "13",
       "accountId": 1,
       "type": "transfer_out",
       "amount": 500000,
@@ -224,7 +269,7 @@
       "date": "2026-11-15T16:45:00Z"
     },
     {
-      "id": 14,
+      "id": "14",
       "accountId": 3,
       "type": "transfer_in",
       "amount": 500000,
@@ -234,7 +279,7 @@
       "date": "2026-11-15T16:45:00Z"
     },
     {
-      "id": 15,
+      "id": "15",
       "accountId": 3,
       "type": "withdrawal",
       "amount": 400000,
@@ -242,6 +287,57 @@
       "targetAccount": null,
       "balanceAfter": 2300000,
       "date": "2026-11-20T13:15:00Z"
+    },
+    {
+      "accountId": "A4yb-puYXGo",
+      "type": "deposit",
+      "amount": 1000000,
+      "description": "Depósito en cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1000000,
+      "date": "2026-12-15T00:30:35.616Z",
+      "id": "f6EmdZMWvAQ"
+    },
+    {
+      "accountId": "1",
+      "type": "transfer_out",
+      "amount": 111111,
+      "description": "Transferencia a cuenta terminada en 4321",
+      "targetAccount": "4007654321",
+      "balanceAfter": 1388889,
+      "date": "2026-12-15T00:37:48.166Z",
+      "id": "EJhAmFz0Y00"
+    },
+    {
+      "accountId": "2",
+      "type": "transfer_in",
+      "amount": 111111,
+      "description": "Transferencia recibida de cuenta terminada en 4567",
+      "targetAccount": "4001234567",
+      "balanceAfter": 961111,
+      "date": "2026-12-15T00:37:48.166Z",
+      "id": "jjPhKL3-eMk"
+    },
+    {
+      "accountId": "A4yb-puYXGo",
+      "type": "transfer_out",
+      "amount": 111,
+      "description": "Transferencia a cuenta terminada en 4567",
+      "targetAccount": "4001234567",
+      "balanceAfter": 999889,
+      "date": "2026-12-15T00:38:00.335Z",
+      "id": "sVfXWYDcwKA"
+    },
+    {
+      "accountId": "1",
+      "type": "transfer_in",
+      "amount": 111,
+      "description": "Transferencia recibida de cuenta terminada en 2648",
+      "targetAccount": "4812862648",
+      "balanceAfter": 1389000,
+      "date": "2026-12-15T00:38:00.335Z",
+      "id": "e17XEpknu7Q"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

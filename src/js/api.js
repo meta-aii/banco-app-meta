@@ -50,9 +50,8 @@ export async function getAccounts() {
 }
 
 export async function getAccountsByUser(userId) {
-  const res = await fetch(`${API_URL}/accounts?userId=${userId}`);
-  if (!res.ok) throw new Error("No se pudieron cargar las cuentas");
-  return res.json();
+  const accounts = await getAccounts();
+  return accounts.filter((account) => String(account.userId) === String(userId));
 }
 
 export async function getAccountByNumber(number) {
@@ -103,4 +102,11 @@ export async function createTransaction(transaction) {
   });
   if (!res.ok) throw new Error("No se pudo registrar el movimiento");
   return res.json();
+}
+
+export async function deleteTransaction(transactionId) {
+  const res = await fetch(`${API_URL}/transactions/${transactionId}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("No se pudo revertir el movimiento");
 }
