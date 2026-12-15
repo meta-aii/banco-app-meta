@@ -6,6 +6,7 @@ import {
 import { ensureTransferAllowed } from "./accountStatus.js";
 import { user } from "./layout.js";
 import { executeThirdPartyTransfer } from "./operaciones/transferencia-terceros.js";
+import { executeOwnTransfer } from "./operaciones/transferencia-propias.js";
 import {
   executeDepositOrWithdrawal,
   validateDepositWithdrawalRequest,
@@ -162,12 +163,21 @@ function parseAmount() {
 async function runOperation(account, amount, destination) {
   if (isTransfer) {
     const destinationLast4 = getLastFour(destination);
-    const result = await executeThirdPartyTransfer({
-      sourceAccount: account,
-      destinationAccountNumber: destination.number,
-      amount,
-      userId: user.id,
-    });
+    const destinationBelongsToUser =
+      String(destination.userId) === String(user.id);
+    const result = destinationBelongsToUser
+      ? await executeOwnTransfer({
+          userId: user.id,
+          sourceAccountId: account.id,
+          destinationAccountId: destination.id,
+          amount,
+        })
+      : await executeThirdPartyTransfer({
+          sourceAccount: account,
+          destinationAccountNumber: destination.number,
+          amount,
+          userId: user.id,
+        });
 
     if (!result.ok) {
       const operationError = new Error(result.mensaje);
@@ -242,6 +252,13 @@ async function handleSubmit(event) {
 
     if (!destinationNumber) {
       showError("Ingresa el número de la cuenta destino.");
+      destinationAccountEl.focus();
+      return;
+    }
+
+    const originNumber = String(account.number ?? "").replace(/\D/g, "");
+    if (destinationNumber === originNumber) {
+      showError("La cuenta destino debe ser diferente a la cuenta origen.");
       destinationAccountEl.focus();
       return;
     }
