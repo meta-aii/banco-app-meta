@@ -7,6 +7,7 @@ import {
 } from "./api.js";
 import { ensureAccountActive, ensureTransferAllowed } from "./accountStatus.js";
 import { user } from "./layout.js";
+import { executeThirdPartyTransfer } from "./operaciones/transferencia-terceros.js";
 
 const OPERATIONS = {
   transferencia: {
@@ -158,39 +159,27 @@ function parseAmount() {
 
 async function runOperation(account, amount, destination) {
   const now = new Date().toISOString();
-  const originLast4 = getLastFour(account);
   const originBalance = Number(account.balance ?? 0);
 
   if (isTransfer) {
-    const destinationBalance = Number(destination.balance ?? 0);
     const destinationLast4 = getLastFour(destination);
-
-    await updateAccount(account.id, { balance: originBalance - amount });
-    await updateAccount(destination.id, { balance: destinationBalance + amount });
-
-    await createTransaction({
-      accountId: account.id,
-      type: "transfer_out",
+    const result = await executeThirdPartyTransfer({
+      sourceAccount: account,
+      destinationAccountNumber: destination.number,
       amount,
-      description: `Transferencia enviada a cuenta •••• ${destinationLast4}`,
-      targetAccount: destination.number,
-      balanceAfter: originBalance - amount,
-      date: now,
+      userId: user.id,
     });
 
-    await createTransaction({
-      accountId: destination.id,
-      type: "transfer_in",
-      amount,
-      description: `Transferencia recibida de cuenta •••• ${originLast4}`,
-      targetAccount: account.number,
-      balanceAfter: destinationBalance + amount,
-      date: now,
-    });
+    if (!result.ok) {
+      const operationError = new Error(result.mensaje);
+      operationError.result = result;
+      throw operationError;
+    }
 
     return `Enviaste ${formatCurrency(amount)} a la cuenta •••• ${destinationLast4}.`;
   }
 
+  const originLast4 = getLastFour(account);
   const isDeposit = operation.key === "deposito";
   const newBalance = isDeposit ? originBalance + amount : originBalance - amount;
 
@@ -314,11 +303,13 @@ async function handleSubmit(event) {
   } catch (error) {
     console.error("Error al realizar la operación:", error);
     submitButton.disabled = false;
+    const result = error?.result;
 
     await Swal.fire({
       icon: "error",
       title: "No se pudo completar la operación",
-      text: "Inténtalo nuevamente. Verifica que el servidor de datos esté activo.",
+      text: result?.mensaje ??
+        "Inténtalo nuevamente. Verifica que el servidor de datos esté activo.",
       confirmButtonColor: "#032A55",
     });
   }
