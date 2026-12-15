@@ -84,31 +84,6 @@ function renderItem(item, activePage) {
     </li>`;
 }
 
-function setupDesktopHover(nav) {
-  const panel = nav.firstElementChild;
-  let closeTimer;
-
-  const open = () => {
-    window.clearTimeout(closeTimer);
-    nav.classList.add("is-open");
-  };
-
-  const scheduleClose = () => {
-    window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(() => nav.classList.remove("is-open"), 160);
-  };
-
-  panel?.addEventListener("mouseenter", open);
-  panel?.addEventListener("mouseleave", scheduleClose);
-
-  nav.addEventListener("focusin", open);
-  nav.addEventListener("focusout", scheduleClose);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") nav.classList.remove("is-open");
-  });
-}
-
 export function renderBottomNav() {
   document.querySelector("nav[data-app-nav]")?.remove();
 
@@ -121,8 +96,8 @@ export function renderBottomNav() {
     "pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center";
 
   nav.innerHTML = `
-    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-[0_18px_45px_-18px_rgba(3,42,85,0.35)] backdrop-blur-md supports-backdrop-filter:bg-brand-white/90 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-none lg:border-r lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:border-brand-border/70 lg:bg-brand-white/95 lg:px-2.5 lg:py-4 lg:shadow-xs">
-      <a href="./dashboard.html" data-nav-brand class="mb-8 hidden items-baseline text-5.5 font-extrabold tracking-tight text-brand-navy lg:mb-6 lg:inline-flex" aria-label="BigBank, ir al inicio">
+    <div class="pointer-events-auto w-full max-w-full border-t border-brand-border/80 bg-brand-white/95 p-2 shadow-xs backdrop-blur-md supports-backdrop-filter:bg-brand-white/90 lg:flex lg:h-full lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-r-4xl lg:border-r-0 lg:border-t-0 lg:border-b-0 lg:border-l-0 lg:bg-brand-white lg:px-3 lg:py-5 lg:shadow-xs">
+      <a href="./dashboard.html" data-nav-brand class="mb-8 hidden items-baseline text-6 font-extrabold tracking-tight text-brand-navy lg:mb-8 lg:inline-flex" aria-label="BigBank, ir al inicio">
         Big<span class="ml-1 rounded-lg bg-brand-navy px-2 py-0.5 text-brand-yellow">Bank</span>
       </a>
 
@@ -132,11 +107,16 @@ export function renderBottomNav() {
     </div>`;
 
   document.body.appendChild(nav);
-  setupDesktopHover(nav);
 
   const panel = nav.firstElementChild;
   const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-  const entrance = isDesktop ? "animate__fadeInLeft" : "animate__fadeInUp";
+
+  if (isDesktop) {
+    nav.classList.add("is-open");
+    return;
+  }
+
+  const entrance = "animate__fadeInUp";
   panel.classList.add("animate__animated", entrance);
   panel.style.setProperty("--animate-duration", "700ms");
   panel.style.animationTimingFunction = "cubic-bezier(0.22, 1, 0.36, 1)";

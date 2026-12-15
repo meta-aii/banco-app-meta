@@ -57,7 +57,8 @@ const ARROW_RIGHT_SMALL = `
     <path d="m13 6 6 6-6 6" />
   </svg>`;
 
-const CARDS_LAYOUT = "product-cards grid grid-cols-2 gap-3 md:gap-5";
+const CARDS_LAYOUT =
+  "product-cards flex cursor-pointer flex-col gap-0 pt-2";
 const CARD_WIDTH = "w-full min-w-0";
 
 const ACCOUNTS_CONTAINER = "[data-accounts-cards]";
@@ -118,8 +119,8 @@ function renderSummary(accounts) {
 function skeletonMarkup() {
   return `
     <div class="${CARDS_LAYOUT}">
-      <div class="mb-2 h-44 ${CARD_WIDTH} animate-pulse rounded-[1.25rem] bg-brand-border/40 md:mb-0 md:h-52 lg:h-56"></div>
       <div class="h-44 ${CARD_WIDTH} animate-pulse rounded-[1.25rem] bg-brand-border/40 md:h-52 lg:h-56"></div>
+      <div class="product-card--stacked h-44 ${CARD_WIDTH} animate-pulse rounded-[1.25rem] bg-brand-border/40 md:h-46 lg:h-56"></div>
     </div>`;
 }
 
@@ -129,7 +130,7 @@ function emptyStateMarkup() {
       <span class="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full bg-brand-yellow/25 blur-2xl" aria-hidden="true"></span>
       <span class="pointer-events-none absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-brand-navy/5 blur-2xl" aria-hidden="true"></span>
 
-      <span class="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-yellow text-brand-navy shadow-[0_14px_28px_-14px_rgba(255,220,0,0.9)]">
+      <span class="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-yellow text-brand-navy shadow-xs">
         ${WALLET_ICON}
       </span>
 
@@ -140,7 +141,7 @@ function emptyStateMarkup() {
 
       <a
         href="./cuentas.html"
-        class="relative mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-brand-navy px-6 py-2.5 text-sm font-bold text-brand-white shadow-[0_14px_28px_-16px_rgba(3,42,85,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-navy-hover"
+        class="relative mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-brand-navy px-6 py-2.5 text-sm font-bold text-brand-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-navy"
       >
         Abrir una cuenta
         ${ARROW_RIGHT}
@@ -159,14 +160,16 @@ function accountCardMarkup(account, index) {
   const balance = formatMoney(account.balance);
   const variant = isSavings ? "product-card--savings" : "product-card--current";
   const ariaLabel = `Cuenta de ${typeLabel} terminada en ${last4 || "----"}, saldo ${balance}, ${status.label.toLowerCase()}`;
+  const stackClass = index > 0 ? "product-card--stacked" : "";
 
   return `
     <article
       aria-label="${ariaLabel}"
       data-label="${ariaLabel}"
-      class="product-card ${variant} ${CARD_WIDTH} flex h-52 flex-col justify-between p-5 lg:h-56"
+      class="product-card ${variant} ${CARD_WIDTH} ${stackClass} flex h-58 flex-col justify-between p-5 lg:h-58"
       data-status="${statusKey}"
-      style="--card-index: ${index}"
+      data-card-index="${index}"
+      style="--card-index: ${index}; z-index: ${10 + index};"
     >
       <span class="product-card__glow" aria-hidden="true"></span>
       <span class="product-card__hatch" aria-hidden="true"></span>
@@ -246,6 +249,14 @@ function bindCardActions(container) {
         revealed || !fullNumber ? baseLabel : `${baseLabel} Número completo: ${fullNumber}.`,
       );
     });
+  });
+
+  const cards = container.querySelector(".product-cards");
+  if (!cards) return;
+
+  cards.addEventListener("click", (event) => {
+    if (event.target.closest("[data-reveal-number], .product-card__action")) return;
+    cards.classList.toggle("is-spread");
   });
 }
 

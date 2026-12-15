@@ -89,6 +89,23 @@ export async function updateAccount(accountId, changes) {
   return res.json();
 }
 
+export async function deleteAccount(accountId) {
+  const transactions = await getTransactionsByAccount(accountId);
+  await Promise.all(
+    transactions.map(async (transaction) => {
+      const res = await fetch(`${API_URL}/transactions/${transaction.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("No se pudo eliminar un movimiento de la cuenta");
+    }),
+  );
+
+  const res = await fetch(`${API_URL}/accounts/${accountId}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("No se pudo eliminar la cuenta");
+}
+
 // Movimientos
 export async function getTransactions() {
   const res = await fetch(`${API_URL}/transactions`);
@@ -97,16 +114,23 @@ export async function getTransactions() {
 }
 
 export async function getTransactionsByAccount(accountId) {
-  const res = await fetch(`${API_URL}/transactions?accountId=${accountId}`);
+  const normalizedId = Number(accountId);
+  const queryId = Number.isFinite(normalizedId) ? normalizedId : accountId;
+  const res = await fetch(`${API_URL}/transactions?accountId=${queryId}`);
   if (!res.ok) throw new Error("No se pudieron cargar los movimientos de la cuenta");
   return res.json();
 }
 
 export async function createTransaction(transaction) {
+  const normalizedId = Number(transaction.accountId);
+  const accountId = Number.isFinite(normalizedId)
+    ? normalizedId
+    : transaction.accountId;
+
   const res = await fetch(`${API_URL}/transactions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(transaction),
+    body: JSON.stringify({ ...transaction, accountId }),
   });
   if (!res.ok) throw new Error("No se pudo registrar el movimiento");
   return res.json();

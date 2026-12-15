@@ -34,49 +34,41 @@
           <h1 class="mt-1 text-[28px] font-extrabold tracking-tight text-brand-navy lg:text-[38px]">
             Mis cuentas
           </h1>
+          <p class="mt-2 max-w-md text-sm leading-relaxed text-brand-muted">
+            Todas tus tarjetas en un solo lugar. Toca una para ver su información y movimientos.
+          </p>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
           <!-- Lista de cuentas -->
-          <section aria-labelledby="accounts-list-title" class="min-w-0 space-y-3 lg:col-span-5">
+          <section aria-labelledby="accounts-list-title" class="min-w-0 space-y-4 lg:col-span-5">
             <div class="flex items-center justify-between gap-3">
               <h2 id="accounts-list-title" class="text-base font-bold text-brand-navy lg:text-lg">
                 Cuentas asociadas
               </h2>
-              <div class="flex gap-2">
-                <button
-                  type="button"
-                  data-accounts-previous
-                  aria-label="Ver cuenta anterior"
-                  aria-controls="accounts-list"
-                  class="grid h-9 w-9 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition hover:bg-brand-yellow-soft disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  data-accounts-next
-                  aria-label="Ver cuenta siguiente"
-                  aria-controls="accounts-list"
-                  class="grid h-9 w-9 place-items-center rounded-full border border-brand-border bg-brand-white text-brand-navy transition hover:bg-brand-yellow-soft disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
+              <span
+                id="accounts-count"
+                class="rounded-full border border-brand-border bg-brand-white px-2.5 py-1 text-[11px] font-bold text-brand-muted"
+              >
+                0 cuentas
+              </span>
             </div>
+
             <div
               id="accounts-list"
-              class="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
-              role="region"
-              aria-roledescription="carrusel"
-              aria-label="Tus cuentas"
+              class="accounts-stack"
+              role="list"
               aria-live="polite"
-              tabindex="0"
+              aria-label="Tus cuentas"
             ></div>
+
+            <p class="flex items-center gap-1.5 text-xs text-brand-muted lg:hidden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5 shrink-0">
+                <path d="M12 19V5" />
+                <path d="m5 12 7-7 7 7" />
+              </svg>
+              Toca una tarjeta para elevar su detalle.
+            </p>
 
             <button
               type="button"
@@ -99,13 +91,23 @@
           </section>
 
           <!-- Detalle individual y movimientos -->
-          <section aria-labelledby="account-detail-title" class="space-y-4 lg:col-span-7">
-            <h2 id="account-detail-title" class="text-base font-bold text-brand-navy lg:text-lg">
-              Detalle y movimientos
-            </h2>
+          <section
+            aria-labelledby="account-detail-title"
+            class="space-y-4 lg:col-span-7"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <h2 id="account-detail-title" class="text-base font-bold text-brand-navy lg:text-lg">
+                Detalle y movimientos
+              </h2>
+              <span id="account-detail-hint" class="text-xs text-brand-muted"></span>
+            </div>
 
-            <div id="account-detail" class="rounded-2xl border border-brand-border bg-brand-white p-5 shadow-2xs">
-              <p class="text-sm text-brand-muted">Selecciona una cuenta para consultar su detalle.</p>
+            <div
+              id="account-detail"
+              class="account-detail-card"
+              aria-live="polite"
+            >
+              <p class="text-sm text-brand-muted">Cargando tus cuentas...</p>
             </div>
 
             <div class="space-y-2.5">
