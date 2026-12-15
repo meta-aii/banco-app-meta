@@ -1,53 +1,39 @@
 import { getTransactionsByAccount } from "../api.js";
-import { formatMoney } from "./dashboardAccounts.js";
+import { createTransactionRow } from "../components/transaction-row.js";
 
 export async function loadRecentActivity(accounts) {
-    const transactionsPromises = accounts.map((account) => {
-        return getTransactionsByAccount(account.id);
-    });
+  const transactionsPromises = accounts.map((account) =>
+    getTransactionsByAccount(account.id),
+  );
 
-    const transactions = await Promise.all(transactionsPromises);
-    const allTransactions = transactions.flat();
+  const transactions = await Promise.all(transactionsPromises);
+  const allTransactions = transactions.flat();
 
-    const sortedTransactions = allTransactions.sort((a, b) => {
-        return new Date(b.date) - new Date(a.date);
-    });
+  const sortedTransactions = allTransactions.sort(
+    (a, b) => new Date(b.date) - new Date(a.date),
+  );
 
-    const recentTransactions = sortedTransactions.slice(0, 5);
-    return recentTransactions;
-
+  return sortedTransactions.slice(0, 5);
 }
 
-export function renderRecentActivity(transactions) {
-    const container = document.querySelector("[data-recent-activity]");
+export function renderRecentActivity(transactions, accounts = []) {
+  const container = document.querySelector("[data-recent-activity]");
 
-    if (!container) return;
-    container.replaceChildren();
+  if (!container) return;
+  container.replaceChildren();
 
-    if (!transactions.length) {
-        container.textContent = "No tienes movimientos recientes.";
-        return;
-    }
+  if (!transactions.length) {
+    container.innerHTML = `
+      <p class="py-3 text-sm text-brand-muted">No tienes movimientos recientes.</p>`;
+    return;
+  }
 
-    transactions.forEach((transaction) => {
-        const movement = document.createElement("div");
-        movement.classList.add("activity-item", "border-b", "border-brand-border", "py-3");
+  const accountsById = new Map(
+    accounts.map((account) => [String(account.id), account]),
+  );
 
-        const description = document.createElement("p");
-        description.textContent = transaction.description;
-
-        const amount = document.createElement("span");
-        amount.textContent = formatMoney(transaction.amount);
-
-        if (transaction.type === "deposit" || transaction.type === "transfer_in") {
-            amount.classList.add("text-brand-income");
-        } else {
-            amount.classList.add("text-brand-expense");
-        }
-
-        movement.append(amount, description);
-        container.appendChild(movement);
-    });
+  for (const transaction of transactions) {
+    const account = accountsById.get(String(transaction.accountId));
+    container.appendChild(createTransactionRow(transaction, account));
+  }
 }
-
-

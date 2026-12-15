@@ -46,7 +46,7 @@ async function loadDashboard() {
 
     try {
       const recentTransactions = await loadRecentActivity(accounts);
-      renderRecentActivity(recentTransactions);
+      renderRecentActivity(recentTransactions, accounts);
     } catch (error) {
       console.error("No se pudo cargar la actividad reciente:", error);
       const activityContainer = document.querySelector("[data-recent-activity]");

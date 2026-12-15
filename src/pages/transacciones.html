@@ -9,44 +9,81 @@
     />
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
     <meta name="theme-color" content="#F4F7FA">
-    <title>Transacciones | BigBank</title>
+    <title>Historial | BigBank</title>
     <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body data-page="transacciones" class="min-h-screen bg-brand-surface text-brand-text">
-    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8">
+    <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8 md:max-w-xl lg:max-w-5xl lg:px-10 lg:pb-10 lg:pt-10">
       <header class="flex items-center justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-muted">BigBank</p>
-          <h1 class="mt-1 text-2xl">Transacciones</h1>
+          <h1 class="mt-1 text-2xl tracking-tight lg:text-[32px]">Historial</h1>
+          <p class="mt-1 text-sm text-brand-muted">Todos los movimientos de tus cuentas</p>
         </div>
 
         <div
-          class="grid h-10 w-10 place-items-center rounded-full bg-brand-yellow text-sm font-extrabold text-brand-navy"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-yellow text-sm font-extrabold text-brand-navy"
           data-user-initials
           aria-hidden="true"
         >BB</div>
       </header>
 
-      <main class="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-        <span class="grid h-16 w-16 place-items-center rounded-3xl bg-brand-yellow-soft text-brand-navy" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7">
-            <path d="M4 7.5h13" />
-            <path d="m14.5 5 3 2.5-3 2.5" />
-            <path d="M20 16.5H7" />
-            <path d="m9.5 14-3 2.5 3 2.5" />
-          </svg>
-        </span>
+      <main class="mt-6 flex flex-1 flex-col gap-6 lg:mt-8 lg:gap-8">
+        <section
+          aria-labelledby="history-summary-title"
+          class="relative overflow-hidden rounded-2xl bg-brand-white p-5 shadow-xs lg:p-6"
+        >
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p id="history-summary-title" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-muted">
+                Resumen
+              </p>
+              <p class="mt-1 text-lg tracking-tight lg:text-xl">Balance de movimientos</p>
+            </div>
 
-        <h2 class="text-xl">Aquí verás tus transacciones</h2>
-        <p class="max-w-xs text-sm leading-relaxed text-brand-muted">
-          Consulta muy pronto los movimientos de tus cuentas en un solo lugar.
-        </p>
-        <span class="rounded-full border border-brand-border bg-brand-white px-3.5 py-1.5 text-[11px] font-bold text-brand-muted">
-          Próximamente
-        </span>
+            <span class="rounded-full bg-brand-yellow-soft px-3 py-1 text-[11px] font-bold text-brand-navy" data-transactions-count>
+              Cargando...
+            </span>
+          </div>
+
+          <dl class="mt-5 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-brand-income/10 px-4 py-3">
+              <dt class="text-[11px] font-semibold uppercase tracking-wide text-brand-income">Ingresos</dt>
+              <dd class="mt-1 text-lg font-extrabold tabular-nums text-brand-income" data-incoming-total>—</dd>
+            </div>
+
+            <div class="rounded-xl bg-brand-navy/[0.06] px-4 py-3">
+              <dt class="text-[11px] font-semibold uppercase tracking-wide text-brand-muted">Egresos</dt>
+              <dd class="mt-1 text-lg font-extrabold tabular-nums text-brand-navy" data-outgoing-total>—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="history-list-title" class="rounded-2xl border border-brand-border bg-brand-white p-5 shadow-xs lg:p-6">
+          <header class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="history-list-title" class="text-lg tracking-tight">Movimientos</h2>
+
+            <div class="flex flex-wrap gap-2" data-account-filters role="group" aria-label="Filtrar por cuenta">
+              <span class="rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-brand-muted">
+                Cargando...
+              </span>
+            </div>
+          </header>
+
+          <div
+            data-transactions-list
+            class="mt-4 divide-y divide-brand-border"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <p class="py-3 text-sm text-brand-muted">Cargando movimientos...</p>
+          </div>
+        </section>
       </main>
+
+      <p class="mt-10 text-center text-[11px] text-brand-muted lg:hidden">BigBank · Tu banca en línea</p>
     </div>
 
-    <script type="module" src="../js/layout.js"></script>
+    <script type="module" src="../js/transacciones.js"></script>
 </body>
 </html>
