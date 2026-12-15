@@ -88,7 +88,7 @@
       "number": "4201234567",
       "type": "savings",
       "balance": 640000,
-      "status": "blocked",
+      "status": "active",
       "createdAt": "2026-01-12T11:20:00Z"
     },
     {
@@ -135,6 +135,15 @@
       "status": "active",
       "createdAt": "2026-12-15T00:30:26.141Z",
       "id": "A4yb-puYXGo"
+    },
+    {
+      "userId": 3,
+      "number": "4978234460",
+      "type": "savings",
+      "balance": 0,
+      "status": "blocked",
+      "createdAt": "2026-12-15T01:29:31.870Z",
+      "id": "MlCqxQhF-6E"
     }
   ],
   "transactions": [

@@ -5,6 +5,10 @@ import {
   renderAccountsLoading,
   renderAccountsSection,
 } from "./dashboardAccounts.js";
+import {
+  loadRecentActivity,
+  renderRecentActivity,
+} from "./dashboardActivity.js";
 
 function setText(selector, value) {
   document.querySelectorAll(selector).forEach((element) => {
@@ -39,6 +43,17 @@ async function loadDashboard() {
     );
 
     renderAccountsSection(accounts);
+
+    try {
+      const recentTransactions = await loadRecentActivity(accounts);
+      renderRecentActivity(recentTransactions);
+    } catch (error) {
+      console.error("No se pudo cargar la actividad reciente:", error);
+      const activityContainer = document.querySelector("[data-recent-activity]");
+      if (activityContainer) {
+        activityContainer.textContent = "No se pudieron cargar los movimientos.";
+      }
+    }
   } catch (error) {
     console.error("No se pudo cargar la información del usuario:", error);
     renderAccountsError(loadDashboard);
