@@ -8,6 +8,7 @@ import {
 } from "./api.js";
 import { isAccountBlocked } from "./accountStatus.js";
 import { user } from "./layout.js";
+import { openTransactionModal } from "./components/transaction-modal.js";
 
 const accountsListEl = document.getElementById("accounts-list");
 const accountsCountEl = document.getElementById("accounts-count");
@@ -502,7 +503,8 @@ async function deleteAccountFlow(account, button) {
   }
 }
 
-function renderTransactions(transactions, accountId) {
+function renderTransactions(transactions, account) {
+  const accountId = account?.id;
   // Refuerzo en cliente: garantiza que solo se muestren movimientos de este accountId
   const filtered = transactions.filter((tx) => String(tx.accountId) === String(accountId));
   transactionsListEl.innerHTML = "";
@@ -520,10 +522,13 @@ function renderTransactions(transactions, accountId) {
   }
 
   filtered.forEach((tx, index) => {
-    const row = document.createElement("div");
+    const row = document.createElement("button");
+    row.type = "button";
     row.className =
-      "transaction-row p-3 rounded-lg border border-brand-border bg-brand-white flex items-center justify-between gap-2 sm:gap-4";
+      "transaction-row w-full cursor-pointer p-3 text-left rounded-lg border border-brand-border bg-brand-white flex items-center justify-between gap-2 transition-colors duration-150 hover:border-brand-navy/20 hover:bg-brand-yellow-soft/60 sm:gap-4";
     row.style.setProperty("--tx-index", index);
+    row.setAttribute("aria-haspopup", "dialog");
+    row.dataset.transactionId = tx.id ?? "";
     const amount = Number(tx.amount ?? 0);
     const type = String(tx.type ?? "").toLowerCase();
     const isOutgoing = OUTFLOW_TYPES.has(type) || amount < 0;
@@ -538,6 +543,9 @@ function renderTransactions(transactions, accountId) {
         ${amountLabel}
       </span>
     `;
+    row.addEventListener("click", () => {
+      openTransactionModal(tx, account);
+    });
     transactionsListEl.appendChild(row);
   });
 }
@@ -557,7 +565,7 @@ async function selectAccount(account, { userInitiated = false } = {}) {
   try {
     const transactions = await getTransactionsByAccount(account.id);
     if (requestId !== selectionRequestId) return;
-    renderTransactions(transactions, account.id);
+    renderTransactions(transactions, account);
   } catch (error) {
     if (requestId !== selectionRequestId) return;
     console.error("Error al cargar movimientos:", error);
