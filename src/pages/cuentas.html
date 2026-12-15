@@ -9,7 +9,7 @@
     <title>Mis cuentas | BigBank</title>
     <link rel="stylesheet" href="../css/styles.css" />
   </head>
-  <body data-page="cuentas" class="min-h-screen bg-brand-surface text-brand-text">
+  <body data-page="cuentas" class="min-h-screen overflow-x-hidden bg-brand-surface text-brand-text">
     <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-8 md:max-w-xl lg:max-w-5xl lg:px-8 lg:pb-10 lg:pt-10">
       <header class="flex items-center justify-between gap-4">
         <a
@@ -38,7 +38,7 @@
 
         <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
           <!-- Lista de cuentas -->
-          <section aria-labelledby="accounts-list-title" class="space-y-3 lg:col-span-5">
+          <section aria-labelledby="accounts-list-title" class="min-w-0 space-y-3 lg:col-span-5">
             <div class="flex items-center justify-between gap-3">
               <h2 id="accounts-list-title" class="text-base font-bold text-brand-navy lg:text-lg">
                 Cuentas asociadas
@@ -70,13 +70,32 @@
             </div>
             <div
               id="accounts-list"
-              class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
+              class="flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3"
               role="region"
               aria-roledescription="carrusel"
               aria-label="Tus cuentas"
               aria-live="polite"
               tabindex="0"
             ></div>
+
+            <button
+              type="button"
+              data-open-account
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-navy px-5 py-3 text-sm font-bold text-brand-white shadow-[0_14px_28px_-16px_rgba(3,42,85,0.9)] transition hover:-translate-y-0.5 hover:bg-brand-navy-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+                class="h-4 w-4"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Abrir cuenta nueva
+            </button>
           </section>
 
           <!-- Detalle individual y movimientos -->

@@ -1,5 +1,10 @@
 import Swal from "sweetalert2";
-import { getAccountsByUser, getTransactionsByAccount, updateAccount } from "./api.js";
+import {
+  createAccount,
+  getAccountsByUser,
+  getTransactionsByAccount,
+  updateAccount,
+} from "./api.js";
 import { isAccountBlocked } from "./accountStatus.js";
 import { user } from "./layout.js";
 
@@ -8,6 +13,7 @@ const accountDetailEl = document.getElementById("account-detail");
 const transactionsListEl = document.getElementById("transactions-list");
 const previousAccountButton = document.querySelector("[data-accounts-previous]");
 const nextAccountButton = document.querySelector("[data-accounts-next]");
+const openAccountButton = document.querySelector("[data-open-account]");
 
 const ACCOUNT_TYPE_LABELS = {
   savings: "Ahorros",
@@ -27,6 +33,8 @@ const OUTFLOW_TYPES = new Set(["withdrawal", "withdraw", "transfer_out", "debit"
 let selectedAccountId = null;
 
 let accounts = [];
+let carouselSyncFrame = null;
+let selectionRequestId = 0;
 
 const LOCK_ICON = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -40,6 +48,20 @@ function formatCurrency(amount) {
     currency: "COP",
     maximumFractionDigits: 0,
   }).format(Number(amount ?? 0));
+}
+
+function generateAccountNumber() {
+  const existingNumbers = new Set(accounts.map((account) => String(account.number ?? "")));
+  const userPrefix = String(user.id).padStart(2, "0").slice(-2);
+
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const randomPart = crypto.getRandomValues(new Uint32Array(1))[0] % 10_000_000;
+    const number = `4${userPrefix}${String(randomPart).padStart(7, "0")}`;
+
+    if (!existingNumbers.has(number)) return number;
+  }
+
+  throw new Error("No se pudo generar un número de cuenta único");
 }
 
 function formatTransactionDate(value) {
@@ -83,6 +105,39 @@ function scrollAccounts(direction) {
   accountsListEl.scrollBy({
     left: direction * (firstCard.getBoundingClientRect().width + gap),
     behavior: "smooth",
+  });
+}
+
+function syncSelectedAccountFromCarousel() {
+  if (carouselSyncFrame !== null) cancelAnimationFrame(carouselSyncFrame);
+
+  carouselSyncFrame = requestAnimationFrame(() => {
+    carouselSyncFrame = null;
+    const cards = [...accountsListEl.querySelectorAll("[data-account-id]")];
+    if (!cards.length) return;
+
+    const containerCenter =
+      accountsListEl.getBoundingClientRect().left + accountsListEl.clientWidth / 2;
+    const closestCard = cards.reduce(
+      (closest, card) => {
+        const cardRect = card.getBoundingClientRect();
+        const cardCenter = cardRect.left + cardRect.width / 2;
+        const distance = Math.abs(cardCenter - containerCenter);
+
+        return distance < closest.distance ? { card, distance } : closest;
+      },
+      { card: null, distance: Number.POSITIVE_INFINITY },
+    ).card;
+
+    if (!closestCard) return;
+
+    const account = accounts.find(
+      (item) => String(item.id) === String(closestCard.dataset.accountId),
+    );
+
+    if (account && String(account.id) !== String(selectedAccountId)) {
+      void selectAccount(account);
+    }
   });
 }
 
@@ -315,6 +370,7 @@ function renderTransactions(transactions, accountId) {
 }
 
 async function selectAccount(account) {
+  const requestId = ++selectionRequestId;
   selectedAccountId = account.id;
   updateSelectedCard();
   renderAccountDetail(account);
@@ -322,16 +378,82 @@ async function selectAccount(account) {
 
   try {
     const transactions = await getTransactionsByAccount(account.id);
+    if (requestId !== selectionRequestId) return;
     renderTransactions(transactions, account.id);
   } catch (error) {
+    if (requestId !== selectionRequestId) return;
     console.error("Error al cargar movimientos:", error);
     transactionsListEl.innerHTML = `<p class="text-sm text-brand-expense">No se pudieron cargar los movimientos.</p>`;
+  }
+}
+
+async function openNewAccount() {
+  const { value: accountType, isConfirmed } = await Swal.fire({
+    title: "Abrir una cuenta nueva",
+    text: "Selecciona el tipo de cuenta que deseas abrir.",
+    input: "radio",
+    inputOptions: {
+      savings: "Cuenta de ahorros",
+      current: "Cuenta corriente",
+    },
+    inputValue: "savings",
+    inputValidator: (value) => (!value ? "Selecciona un tipo de cuenta." : undefined),
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Abrir cuenta",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#032A55",
+  });
+
+  if (!isConfirmed || !accountType) return;
+
+  openAccountButton.disabled = true;
+
+  try {
+    const account = await createAccount({
+      userId: user.id,
+      number: generateAccountNumber(),
+      type: accountType,
+      balance: 0,
+      status: "active",
+      createdAt: new Date().toISOString(),
+    });
+
+    accounts = [...accounts, account];
+    selectedAccountId = account.id;
+    renderAccounts(accounts);
+    await selectAccount(account);
+
+    const accountCard = accountsListEl.querySelector(
+      `[data-account-id="${CSS.escape(String(account.id))}"]`,
+    );
+    accountCard?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+
+    await Swal.fire({
+      icon: "success",
+      title: "Cuenta creada",
+      text: `Tu cuenta de ${getAccountTypeLabel(account.type)} quedó activa con saldo inicial de $0.`,
+      timer: 2200,
+      showConfirmButton: false,
+    });
+  } catch (error) {
+    console.error("Error al crear la cuenta:", error);
+    await Swal.fire({
+      icon: "error",
+      title: "No se pudo abrir la cuenta",
+      text: "Inténtalo nuevamente.",
+      confirmButtonColor: "#032A55",
+    });
+  } finally {
+    openAccountButton.disabled = false;
   }
 }
 
 previousAccountButton.addEventListener("click", () => scrollAccounts(-1));
 nextAccountButton.addEventListener("click", () => scrollAccounts(1));
 accountsListEl.addEventListener("scroll", updateCarouselControls, { passive: true });
+accountsListEl.addEventListener("scroll", syncSelectedAccountFromCarousel, { passive: true });
+openAccountButton.addEventListener("click", openNewAccount);
 window.addEventListener("resize", updateCarouselControls);
 
 async function init() {

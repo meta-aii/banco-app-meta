@@ -63,10 +63,17 @@ export async function getAccountByNumber(number) {
 }
 
 export async function createAccount(account) {
+  const accounts = await getAccounts();
+  const nextId =
+    accounts.reduce((highest, item) => {
+      const id = Number(item.id);
+      return Number.isSafeInteger(id) && id > highest ? id : highest;
+    }, 0) + 1;
+
   const res = await fetch(`${API_URL}/accounts`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(account),
+    body: JSON.stringify({ ...account, id: nextId }),
   });
   if (!res.ok) throw new Error("No se pudo crear la cuenta");
   return res.json();
