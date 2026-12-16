@@ -1,8 +1,14 @@
-# Banco Meta — App bancaria (demo)
+# Big Bank — App bancaria (demo)
 
-Aplicación web de banca de demostración construida con **Vite** y **Tailwind CSS v4**, que consume una API simulada con **json-server**. Permite iniciar sesión, registrarse, consultar cuentas y movimientos, abrir y administrar cuentas, y realizar operaciones bancarias básicas.
+Aplicación web de banca de demostración construida con **Vite** y **Tailwind CSS v4**, que consume una API simulada con **json-server**. Permite iniciar sesión, registrarse, consultar cuentas y movimientos, abrir y administrar cuentas, actualizar el perfil y realizar operaciones bancarias básicas.
 
-> **Estado:** primera integración estable de `develop` hacia `main`. La aplicación ya cuenta con autenticación, sesión protegida, dashboard, gestión de cuentas, historial de movimientos y pantalla de operaciones.
+| Dato | Detalle |
+| --- | --- |
+| **Proyecto** | **Big Bank** (marca visible en la interfaz: **BigBank**) |
+| **Banco elegido (referente de identidad visual)** | **Pi-bank** |
+| **Integrantes** | Alejandro Cardona Areiza, Andrés Felipe Gómez Jiménez, Juan Esteban Palacios Cano y Andrés Felipe Jaramillo Gónzales |
+| **Tablero Jira** | [Big Bank — Proyecto PI en Jira](https://meta-ai.atlassian.net/jira/software/projects/PI/summary?atlOrigin=eyJpIjoiMzJlYmY1ZWM1MDRkNGI0MGIyZmRmOWJhMjAwNTg5MWQiLCJwIjoiaiJ9) |
+| **Estado** | Integración final estable de `develop` hacia `main`: autenticación, sesión protegida, dashboard, cuentas, operaciones, historial, perfil y documentación de entrega. |
 
 ## Stack
 
@@ -18,29 +24,40 @@ Aplicación web de banca de demostración construida con **Vite** y **Tailwind C
 
 - Node.js 22.12 o superior
 - npm
+- Navegador moderno con soporte para módulos ES
 
-## Instalación
+## Instalación y ejecución
+
+El proyecto necesita dos procesos, cada uno en su propia terminal: la API simulada con JSON Server y el frontend con Vite.
+
+### 1. Instalar dependencias
 
 ```bash
-git clone [https://github.com/meta-aii/banco-app-meta.git](https://github.com/meta-aii/banco-app-meta.git)
+git clone https://github.com/meta-aii/banco-app-meta.git
 cd banco-app-meta
 git switch main
 npm install
 ```
 
-## Ejecución
+`npm install` instala también **json-server**, incluido en las dependencias de desarrollo del proyecto.
 
-El proyecto necesita dos procesos, cada uno en su propia terminal: la API simulada y el frontend.
-
-**1. API (json-server)**
+### 2. Iniciar JSON Server
 
 ```bash
 npm run api
 ```
 
-Queda disponible en el puerto `3000`.
+El script ejecuta `json-server db/db.json --port 3000`. La API queda disponible en el puerto `3000` y toma sus datos semilla de `db/db.json`.
 
-**2. Frontend (Vite)**
+Si se prefiere ejecutar directamente la herramienta:
+
+```bash
+npx json-server db/db.json --port 3000
+```
+
+### 3. Iniciar el frontend
+
+En otra terminal:
 
 ```bash
 npm run dev
@@ -55,7 +72,7 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 | `npm run dev` | Inicia el servidor de desarrollo de Vite |
 | `npm run build` | Genera el build de producción en `dist/` |
 | `npm run preview` | Sirve localmente el build de producción |
-| `npm run api` | Levanta json-server en el puerto `3000` |
+| `npm run api` | Levanta JSON Server en el puerto `3000` usando `db/db.json` |
 
 ## Funcionalidades implementadas
 
@@ -66,7 +83,8 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 - Los usuarios creados antes del hash se migran automáticamente al iniciar sesión.
 - Registro de nuevos usuarios con validación de:
   - Campos obligatorios y formato de correo.
-  - Fecha de nacimiento no futura y mayoría de edad (18 años).
+  - Fecha de nacimiento existente, no futura y mayoría de edad (18 años cumplidos).
+  - Un menor que cumple 18 años al día siguiente sigue siendo rechazado.
   - Unicidad de correo electrónico y documento.
 - Creación de usuarios con rol `client` en `db/db.json`.
 - Mensajes de éxito y error con SweetAlert2.
@@ -85,10 +103,10 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 
 - Saludo dinámico según la hora del día, nombre e iniciales del usuario.
 - Saldo total consolidado y resumen de cuentas.
-- Tarjetas de cuentas con estado y saldo.
+- Tarjetas de cuentas con estado y saldo; se pueden desplegar al tocar el grupo de tarjetas.
 - Accesos rápidos integrados a la tarjeta de saldo: **Transferir**, **Depositar**, **Retirar** e **Historial**.
 - Listado de los últimos 5 movimientos del usuario.
-- Estados de carga y error para la información de cuentas y actividad.
+- Estados de carga, vacío y error para la información de cuentas y actividad.
 
 ### Gestión de cuentas
 
@@ -105,12 +123,16 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
   - Depósito en cuentas propias.
   - Retiro de cuentas propias.
   - Transferencia a cuentas BigBank mediante número de cuenta.
+  - Transferencia entre cuentas propias del mismo usuario.
 - Validaciones de monto, saldo disponible, cuenta destino existente y cuentas diferentes.
-- Validación de cuentas bloqueadas mediante `accountStatus.js`.
+- Los montos se manejan como enteros positivos en COP; los decimales, cero y valores negativos se rechazan con `MONTO_INVALIDO`.
+- Se permite retirar o transferir exactamente el saldo disponible, dejando la cuenta en `$0`.
+- Validación de cuentas bloqueadas mediante `accountStatus.js`; una cuenta bloqueada no puede operar como origen ni como destino.
+- Manejo de usuarios sin cuentas con mensajes controlados y estados vacíos.
 - Confirmación previa con SweetAlert2 antes de ejecutar la operación.
 - Actualización de saldos y registro de movimientos (`deposit`, `withdrawal`, `transfer_in`, `transfer_out`).
-- Redirección al dashboard después de una operación exitosa.
-- Manejo de fallos multi-petición mediante compensación y reversión de cambios (ver [Consistencia y manejo de errores](#consistencia-y-manejo-de-errores-con-json-server)).
+- Comprobante de operación y redirección al dashboard después de una operación exitosa.
+- Manejo de fallos multi-petición mediante compensación y reversión de cambios (ver [Manejo de errores en transferencias](#manejo-de-errores-en-transferencias-y-consistencia-con-json-server)).
 
 ### Historial de movimientos
 
@@ -118,6 +140,7 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 - Filtro de movimientos por todas las cuentas o por una cuenta específica.
 - Agrupación de movimientos por mes.
 - Filas de movimiento con descripción, cuenta asociada, fecha y monto.
+- Modal de detalle de movimiento con animación de entrada.
 - Estados de carga, vacío y error.
 
 ### Perfil
@@ -133,50 +156,62 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 ```text
 app-banco-meta/
 ├── .github/
-│   └── pull_request_template.md   # Plantilla de Pull Request
+│   └── pull_request_template.md       # Plantilla de Pull Request
 ├── db/
-│   └── db.json                    # Datos semilla (users, accounts, transactions)
+│   └── db.json                        # Datos semilla (users, accounts, transactions)
+├── docs/
+│   └── capturas/                      # Capturas de la aplicación y evidencias de Jira
 ├── src/
 │   ├── assets/
 │   │   ├── favicon.png
-│   │   └── fonts/                 # Fuentes Gilroy (Light y ExtraBold)
+│   │   └── fonts/                     # Fuentes Gilroy (Light y ExtraBold)
 │   ├── css/
-│   │   └── styles.css             # Tailwind, fuentes, variables de marca y estilos
+│   │   └── styles.css                 # Tailwind, fuentes, variables de marca y estilos
 │   ├── js/
-│   │   ├── accountStatus.js       # Reglas de cuentas bloqueadas y transferencias
-│   │   ├── api.js                 # Cliente de la API (usuarios, cuentas, movimientos)
-│   │   ├── config.js              # URL base de la API
-│   │   ├── cuentas.js             # Listado, detalle, apertura, bloqueo y eliminación de cuentas
-│   │   ├── layout.js              # Shell privado: sesión, navegación y menú de usuario
-│   │   ├── operaciones.js         # Formulario y ejecución de depósitos, retiros y transferencias
-│   │   ├── session.js             # Guard, almacenamiento y cierre de sesión
-│   │   ├── transacciones.js       # Historial, resumen y filtros de movimientos
+│   │   ├── accountStatus.js           # Reglas de cuentas bloqueadas y transferencias
+│   │   ├── api.js                     # Cliente de la API (usuarios, cuentas, movimientos)
+│   │   ├── config.js                  # URL base única de la API
+│   │   ├── cuentas.js                 # Listado, detalle, apertura, bloqueo y eliminación de cuentas
+│   │   ├── layout.js                  # Shell privado: sesión, navegación y menú de usuario
+│   │   ├── operaciones.js             # Formulario y flujo de depósitos, retiros y transferencias
+│   │   ├── perfil.js                  # Datos personales y cambio de contraseña
+│   │   ├── session.js                 # Guard, almacenamiento y cierre de sesión
+│   │   ├── transacciones.js           # Historial, resumen y filtros de movimientos
 │   │   ├── auth/
-│   │   │   ├── login.js           # Inicio de sesión y migración de contraseñas
-│   │   │   └── register.js        # Registro de usuarios con hash de contraseña
-│   │   ├── lib/
-│   │   │   └── password-hash.js   # Algoritmo propio PasswordLib
+│   │   │   ├── login.js               # Inicio de sesión y migración de contraseñas
+│   │   │   └── register.js            # Registro de usuarios con validación de edad y hash
 │   │   ├── components/
-│   │   │   ├── bottom-nav.js      # Navegación inferior/lateral compartida
-│   │   │   └── transaction-row.js # Componente reutilizable de movimiento
-│   │   └── dashboard/
-│   │       ├── dashboard.js       # Carga general del dashboard
-│   │       ├── dashboardAccounts.js # Tarjetas de cuentas y saldo consolidado
-│   │       └── dashboardActivity.js # Últimos movimientos del usuario
+│   │   │   ├── bottom-nav.js          # Navegación inferior/lateral compartida
+│   │   │   ├── transaction-modal.js   # Modal de detalle y comprobante de movimiento
+│   │   │   └── transaction-row.js     # Componente reutilizable de movimiento
+│   │   ├── dashboard/
+│   │   │   ├── dashboard.js           # Carga general del dashboard
+│   │   │   ├── dashboardAccounts.js   # Tarjetas de cuentas y saldo consolidado
+│   │   │   └── dashboardActivity.js   # Últimos movimientos del usuario
+│   │   ├── lib/
+│   │   │   ├── age.js                 # Cálculo de mayoría de edad y fechas seguras
+│   │   │   └── password-hash.js       # Algoritmo propio PasswordLib
+│   │   └── operaciones/
+│   │       ├── comprobante.js         # Comprobante visual de operaciones
+│   │       ├── confirmacion.js        # SweetAlert2, formato de montos y errores
+│   │       ├── core.js                # Referencias, errores de red y validación de montos
+│   │       ├── deposito-retiro.js     # Lógica de depósito y retiro
+│   │       ├── transferencia-propias.js # Transferencia entre cuentas propias
+│   │       └── transferencia-terceros.js # Transferencia a terceros
 │   └── pages/
-│       ├── cuentas.html           # Mis cuentas
-│       ├── dashboard.html         # Inicio
-│       ├── operaciones.html       # Depósito, retiro y transferencia
-│       ├── perfil.html            # Perfil e información personal del usuario
-│       ├── register.html          # Registro de usuario
-│       └── transacciones.html     # Historial de movimientos
-├── .gitignore                     # Archivos que no se suben al repositorio
-├── index.html                     # Login / punto de entrada
-├── package.json                   # Dependencias y scripts
-├── package-lock.json              # Versiones exactas de las dependencias
-├── README.md                      # Documentación del proyecto
-├── tailwind.config.js             # Tema: fuentes y colores de marca
-└── vite.config.js                 # Plugin de Tailwind para Vite
+│       ├── cuentas.html               # Mis cuentas
+│       ├── dashboard.html             # Inicio
+│       ├── operaciones.html           # Depósito, retiro y transferencia
+│       ├── perfil.html                # Perfil e información personal del usuario
+│       ├── register.html              # Registro de usuario
+│       └── transacciones.html         # Historial de movimientos
+├── .gitignore                         # Archivos que no se suben al repositorio
+├── index.html                         # Login / punto de entrada
+├── package.json                       # Dependencias y scripts
+├── package-lock.json                  # Versiones exactas de las dependencias
+├── README.md                          # Documentación del proyecto
+├── tailwind.config.js                 # Tema: fuentes y colores de marca
+└── vite.config.js                     # Plugin de Tailwind para Vite
 ```
 
 ## Pantallas y rutas
@@ -187,15 +222,15 @@ app-banco-meta/
 | Registro | `/src/pages/register.html` | Creación de cuenta de usuario |
 | Dashboard | `/src/pages/dashboard.html` | Resumen de saldo, cuentas, movimientos y accesos rápidos |
 | Mis cuentas | `/src/pages/cuentas.html` | Gestión de cuentas y detalle de movimientos |
-| Operaciones | `/src/pages/operaciones.html?tipo=transferencia` | Transferencia entre cuentas |
+| Operaciones | `/src/pages/operaciones.html?tipo=transferencia` | Transferencia a terceros o entre cuentas propias |
 | Operaciones | `/src/pages/operaciones.html?tipo=deposito` | Depósito en cuenta propia |
 | Operaciones | `/src/pages/operaciones.html?tipo=retiro` | Retiro de cuenta propia |
 | Historial | `/src/pages/transacciones.html` | Movimientos, totales y filtros por cuenta |
-| Perfil | `/src/pages/perfil.html` | Información personal y actualización de datos de contacto |
+| Perfil | `/src/pages/perfil.html` | Información personal, contacto y cambio de contraseña |
 
 ## Cambiar de backend
 
-La URL base del backend está definida una sola vez en la línea 2 de `src/js/config.js`, en la constante `API_URL`. Para conectar otro backend, modifica únicamente esa línea; el resto de la aplicación consume las peticiones a través de `src/js/api.js`.
+La URL base del backend está definida una sola vez en la línea 2 de `src/js/config.js`, en la constante `API_URL`. Para conectar otro backend, modifica únicamente esa línea; todas las pantallas consumen las peticiones a través de `src/js/api.js`.
 
 ## Endpoints disponibles
 
@@ -221,7 +256,68 @@ json-server expone automáticamente los recursos de `db/db.json`:
 
 El cliente implementa estos accesos en `src/js/api.js`. La función `deleteAccount` elimina primero los movimientos asociados a la cuenta y después la cuenta.
 
-## Consistencia y manejo de errores con JSON Server
+## Modelo de datos
+
+La base simulada `db/db.json` contiene tres colecciones: `users`, `accounts` y `transactions`.
+
+### `users`
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | número | Identificador único del usuario |
+| `name` | texto | Nombre completo |
+| `document` | texto | Número de documento; se usa para iniciar sesión y es único |
+| `birthDate` | fecha ISO (`YYYY-MM-DD`) | Fecha de nacimiento; se valida la mayoría de edad |
+| `email` | texto | Correo electrónico único |
+| `phone` | texto | Número de teléfono celular |
+| `passwordHash` | texto | Hash de 32 caracteres hexadecimales generado por PasswordLib |
+| `password` | texto / `null` | Campo heredado de usuarios semilla; se migra a `passwordHash` y se deja en `null` tras el primer inicio de sesión |
+| `role` | texto | Rol del usuario; los clientes usan `client` |
+| `createdAt` | fecha ISO | Fecha de creación de la cuenta |
+
+### `accounts`
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | número | Identificador único de la cuenta |
+| `userId` | número | Referencia a `users.id` |
+| `number` | texto | Número de cuenta único de 10 dígitos |
+| `type` | texto | `savings` (ahorros) o `current` (corriente) |
+| `balance` | entero | Saldo disponible en COP; todos los montos son enteros |
+| `status` | texto | `active` o `blocked` |
+| `createdAt` | fecha ISO | Fecha de apertura |
+
+### `transactions`
+
+| Campo | Tipo | Descripción |
+| --- | --- | --- |
+| `id` | número | Identificador único del movimiento |
+| `accountId` | número | Referencia a `accounts.id` de la cuenta afectada |
+| `type` | texto | `deposit`, `withdrawal`, `transfer_in` o `transfer_out` |
+| `amount` | entero | Monto del movimiento en COP |
+| `description` | texto | Descripción legible del movimiento |
+| `targetAccount` | texto / `null` | Número de cuenta destino en transferencias |
+| `balanceAfter` | entero | Saldo de la cuenta después del movimiento |
+| `date` | fecha ISO | Fecha y hora del movimiento |
+
+**Relaciones:** un usuario puede tener muchas cuentas (`users 1:N accounts`); una cuenta puede tener muchos movimientos (`accounts 1:N transactions`). Al eliminar una cuenta se eliminan primero sus movimientos.
+
+> Los datos son de demostración. Las contraseñas nuevas se almacenan con el hash propio PasswordLib (32 caracteres hexadecimales); los usuarios semilla con contraseña heredada se migran al iniciar sesión. El algoritmo es didáctico y no está auditado para producción, así que este proyecto no debe usarse con información real.
+
+## Usuarios de prueba
+
+El inicio de sesión se realiza con **documento** y contraseña. Todos los usuarios semilla usan la contraseña `Demo1234*`:
+
+| Nombre | Documento | Correo | Fecha de nacimiento | Caso de prueba |
+| --- | --- | --- | --- | --- |
+| Laura Gómez | `1000000001` | `laura@correo.com` | `1998-05-14` | Usuaria con dos cuentas activas (ahorros y corriente) y movimientos de ejemplo |
+| Carlos Ramírez | `1000000002` | `carlos@correo.com` | `1990-11-02` | Usuario con varias cuentas activas, incluidas cuentas en `$0` |
+| Andrés Gómez | `1000000003` | `andres@correo.com` | `1988-03-21` | Usuario con una cuenta en estado **bloqueada** para probar validaciones de operaciones |
+| Ana Torres | `1000000004` | `ana@correo.com` | `2012-06-20` | **Menor de edad** (14 años al cierre de esta documentación) y sin cuentas; sirve para probar la validación de mayoría de edad y el caso de usuario sin cuentas |
+
+> El registro de nuevos usuarios rechaza fechas futuras, fechas inválidas y a cualquier persona menor de 18 años, incluso si cumple años al día siguiente.
+
+## Manejo de errores en transferencias y consistencia con JSON Server
 
 **Limitación:** JSON Server no maneja transacciones atómicas. Una transferencia requiere varias peticiones independientes: `PATCH` para descontar el saldo de la cuenta origen, `PATCH` para acreditar la cuenta destino y `POST` para registrar los movimientos (`transfer_out` y `transfer_in`). Si una petición falla a mitad del proceso, las anteriores ya quedaron guardadas en `db.json`.
 
@@ -236,41 +332,117 @@ El mismo criterio se aplica a depósitos y retiros: si el `POST` del movimiento 
 
 **Alcance:** esta compensación no equivale a una transacción ACID real. Si se corta la conexión durante la propia compensación, `db.json` podría quedar inconsistente; por eso los mensajes diferencian el rollback exitoso del fallido. En un backend real conviene reemplazar estas peticiones por un único endpoint transaccional en el servidor.
 
-## Modelo de datos
+## Guía de marca
 
-- **users:** `id`, `name`, `document`, `birthDate`, `email`, `phone`, `passwordHash`, `role`, `createdAt`
-- **accounts:** `id`, `userId`, `number`, `type` (`savings` | `current`), `balance`, `status` (`active` | `blocked`), `createdAt`
-- **transactions:** `id`, `accountId`, `type` (`deposit` | `withdrawal` | `transfer_in` | `transfer_out`), `amount`, `description`, `targetAccount`, `balanceAfter`, `date`
+### Identidad
 
-> Los datos son de demostración. Las contraseñas nuevas se almacenan con el hash propio PasswordLib (32 caracteres hexadecimales); los usuarios semilla con contraseña heredada se migran al iniciar sesión. El algoritmo es didáctico y no está auditado para producción, así que este proyecto no debe usarse con información real.
+**Big Bank** es una propuesta de banca digital académica. Su identidad comunica confianza, cercanía y claridad mediante un contraste entre azul marino y amarillo, formas redondeadas y una tipografía geométrica de alto peso. Para la identidad visual, la tipografía y la paleta de colores se tomó como referencia a **Pi-bank**, el banco elegido para el ejercicio de diseño; el nombre del proyecto y de la aplicación se mantiene como **Big Bank**.
 
-## Usuarios de prueba
+- **Nombre del proyecto:** Big Bank.
+- **Marca visible en la interfaz:** BigBank.
+- **Banco elegido como referente visual:** Pi-bank (paleta azul marino/amarillo, tipografía Gilroy y estilo de componentes).
+- **Logotipo:** palabra `Big` en azul marino y bloque `Bank` en azul marino con texto amarillo sobre superficies claras; en las tarjetas de producto se invierte el acento según el fondo.
+- **Tono de comunicación:** cercano, claro y formal. Los mensajes explican qué ocurrió y qué puede hacer el usuario a continuación.
 
-El inicio de sesión se realiza con **documento** y contraseña. Todos usan la contraseña `Demo1234*`:
+### Paleta de color
 
-| Nombre | Documento | Correo |
+Los colores se definen como variables CSS en `src/css/styles.css` y se exponen en Tailwind como `brand.*` desde `tailwind.config.js`.
+
+| Token | Valor | Uso principal |
 | --- | --- | --- |
-| Laura Gómez | `1000000001` | `laura@correo.com` |
-| Carlos Ramírez | `1000000002` | `carlos@correo.com` |
-| Andrés Gómez | `1000000003` | `andres@correo.com` |
-| Ana Torres | `1000000004` | `ana@correo.com` |
+| `--brand-yellow` | `#FFDC00` | Acento principal, iconos activos, tarjetas y llamados a la acción |
+| `--brand-yellow-hover` | `#E6C600` | Estado hover del botón principal |
+| `--brand-yellow-soft` | `#FFFBEB` | Fondos suaves de selección y estados activos |
+| `--brand-navy` | `#032A55` | Texto principal, marca, botones y tarjetas oscuras |
+| `--brand-navy-hover` | `#021E3A` | Estado hover de botones azul marino |
+| `--brand-white` | `#FFFFFF` | Superficies y tarjetas |
+| `--brand-surface` | `#F4F7FA` | Fondo general de la aplicación |
+| `--brand-border` | `#DCE4EE` | Bordes y divisores |
+| `--brand-text-main` | `#032A55` | Texto principal |
+| `--brand-text-muted` | `#52677D` | Texto secundario y ayudas |
+| `--brand-income` | `#059669` | Ingresos y resultados positivos |
+| `--brand-expense` | `#DC2626` | Egresos, errores y acciones destructivas |
+| `--brand-warning` | `#D97706` | Advertencias y estados intermedios |
 
-## Diseño
+### Tipografía
 
-La identidad visual se define con variables CSS en `src/css/styles.css` y se expone a Tailwind como colores `brand.*` en `tailwind.config.js` (amarillo `#FFDC00`, azul marino `#032A55`, superficies y colores de ingreso/egreso).
+- **Familia:** Gilroy, cargada con `@font-face` desde `src/assets/fonts/`.
+- **Pesos disponibles:** Light (`300`) para texto de apoyo y ExtraBold (`800`) para títulos, marcas y cifras destacadas.
+- **Respaldo:** `system-ui`, `Segoe UI`, `Roboto`, `Helvetica Neue`, `Arial` y `sans-serif`.
+- **Configuración Tailwind:** `font-gilroy` en `tailwind.config.js`.
 
-La tipografía es **Gilroy**, cargada con `@font-face` desde `src/assets/fonts/` (Light `300` y ExtraBold `800`), y registrada en `tailwind.config.js` como `font-gilroy`.
+### Componentes y movimiento
 
-La interfaz es responsive: navegación inferior en móvil, menú lateral en escritorio y componentes adaptados a partir de `lg`.
+- Tarjetas de cuenta con degradados azul marino/amarillo, número enmascarado con opción de mostrar y monograma BB de fondo.
+- Botones tipo píldora, bordes redondeados y estados de foco visibles en amarillo.
+- Navegación inferior en móvil y menú lateral en escritorio a partir del breakpoint `lg`.
+- Alertas y confirmaciones con SweetAlert2; colores de confirmación alineados con la marca.
+- Animaciones con **Animate.css** en tres interacciones distintas:
+  1. Entrada de la barra de navegación (`animate__fadeInUp`).
+  2. Apertura del menú de sesión (`animate__fadeInDown`).
+  3. Apertura del modal de movimientos: fondo con `animate__fadeIn` y panel con `animate__zoomIn`.
+
+### Accesibilidad y uso
+
+- Los textos principales y secundarios mantienen contraste sobre fondos claros y oscuros.
+- Se usan etiquetas semánticas, `aria-label`, `aria-current`, textos alternativos y estados de foco visibles.
+- El diseño es responsive y prioriza móvil; las pantallas se adaptan a escritorio con el menú lateral.
+- Para cambios de estilos se deben reutilizar las variables CSS y las clases `brand.*`; no se recomienda introducir colores hexadecimales sueltos en los componentes.
+
+## Capturas
+
+Las capturas de la aplicación se almacenan en `docs/capturas/` y fueron tomadas de la versión final con la identidad BigBank.
+
+### Login
+
+<img src="docs/capturas/login.png" alt="Pantalla de inicio de sesión de BigBank" width="760">
+
+### Registro
+
+<img src="docs/capturas/registro.png" alt="Pantalla de registro de BigBank" width="760">
+
+### Dashboard
+
+<img src="docs/capturas/dashboard.png" alt="Dashboard de BigBank con saldo consolidado, cuentas y movimientos recientes" width="900">
+
+### Mis cuentas
+
+<img src="docs/capturas/cuentas.png" alt="Pantalla de cuentas de BigBank con detalle y movimientos" width="900">
+
+### Operaciones — transferencia
+
+<img src="docs/capturas/transferencia.png" alt="Formulario de transferencia de BigBank" width="900">
+
+### Historial de movimientos
+
+<img src="docs/capturas/transacciones.png" alt="Historial de movimientos de BigBank" width="900">
+
+### Perfil
+
+<img src="docs/capturas/perfil.png" alt="Pantalla de perfil de BigBank con datos personales y cambio de contraseña" width="760">
+
+## Jira y cierres de sprint
+
+El proyecto se gestiona con Scrum en Jira. El siguiente enlace corresponde al tablero del proyecto y está compartido con acceso para el docente:
+
+**[Abrir tablero de BigBank en Jira](https://meta-ai.atlassian.net/jira/software/projects/PI/summary?atlOrigin=eyJpIjoiMzJlYmY1ZWM1MDRkNGI0MGIyZmRmOWJhMjAwNTg5MWQiLCJwIjoiaiJ9)**
+
+### Cierre Sprint 1
+
+<img src="docs/capturas/jira-sprint-1.png" alt="Captura del tablero de Jira con el cierre del Sprint 1: todas las tareas en Listo" width="920">
+
+### Cierre Sprint 2
+
+<img src="docs/capturas/jira-sprint-2.png" alt="Captura del tablero de Jira con el cierre del Sprint 2: todas las tareas en Listo" width="920">
 
 ## Equipo y responsabilidades
 
 | Integrante | Responsabilidad |
 | --- | --- |
-| Andrés Gómez | Líder, integración final y PI-21 (confirmación, manejo de errores y comprobante) |
-| Juan Esteban | PI-18 — Depósito y retiro en cuentas propias |
-| Felipe Gonzales | PI-19 — Transferencia entre cuentas propias |
-| Alejandro | PI-20 — Transferencia a terceros |
+| Alejandro Cardona Areiza | PI-20 — Transferencia a terceros |
+| Andrés Felipe Gómez Jiménez | Líder, integración final y PI-21 — Confirmación previa, manejo de errores multi-petición y comprobante |
+| Juan Esteban Palacios Cano | PI-18 — Depósito y retiro en cuentas propias |
+| Andrés Felipe Jaramillo Gónzales | PI-19 — Transferencia entre cuentas propias |
 
 ## Flujo de trabajo
 
