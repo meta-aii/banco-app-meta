@@ -124,7 +124,10 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 ### Perfil
 
 - Vista de perfil con navegación y sesión activa.
-- Contenido marcado como **Próximamente** para futuras funcionalidades de datos personales y preferencias.
+- Muestra nombre, documento, fecha de nacimiento, correo y teléfono del usuario autenticado.
+- El documento es de solo lectura y no se puede editar.
+- Permite actualizar correo y teléfono, valida que el correo no pertenezca a otro usuario, persiste los cambios con `PATCH` y actualiza la sesión local.
+- Permite cambiar la contraseña de acceso validando la contraseña actual, confirmando la nueva y guardándola con hash mediante `PATCH`.
 
 ## Estructura del proyecto
 
@@ -165,7 +168,7 @@ app-banco-meta/
 │       ├── cuentas.html           # Mis cuentas
 │       ├── dashboard.html         # Inicio
 │       ├── operaciones.html       # Depósito, retiro y transferencia
-│       ├── perfil.html            # Perfil (próximamente)
+│       ├── perfil.html            # Perfil e información personal del usuario
 │       ├── register.html          # Registro de usuario
 │       └── transacciones.html     # Historial de movimientos
 ├── .gitignore                     # Archivos que no se suben al repositorio
@@ -189,7 +192,7 @@ app-banco-meta/
 | Operaciones | `/src/pages/operaciones.html?tipo=deposito` | Depósito en cuenta propia |
 | Operaciones | `/src/pages/operaciones.html?tipo=retiro` | Retiro de cuenta propia |
 | Historial | `/src/pages/transacciones.html` | Movimientos, totales y filtros por cuenta |
-| Perfil | `/src/pages/perfil.html` | Perfil de usuario (próximamente) |
+| Perfil | `/src/pages/perfil.html` | Información personal y actualización de datos de contacto |
 
 ## Configuración de la API
 

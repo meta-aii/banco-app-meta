@@ -1,9 +1,24 @@
-
-import { getUsers, updateUser } from "../api.js";
+import { getUsers, updateUser } from "./api.js";
 import { user } from "./layout.js";
 import { setSession } from "./session.js";
+import { hashPassword, verifyPassword } from "./lib/password-hash.js";
 import Swal from "sweetalert2";
 
+function normalizeEmail(email) {
+  return String(email ?? "").trim().toLowerCase();
+}
+
+function passwordMatches(account, password) {
+  if (typeof account?.passwordHash === "string" && account.passwordHash) {
+    return verifyPassword(password, account.passwordHash);
+  }
+
+  if (typeof account?.password === "string") {
+    return account.password === password;
+  }
+
+  return false;
+}
 
 async function loadProfile() {
   try {
@@ -12,7 +27,7 @@ async function loadProfile() {
     const users = await getUsers();
 
     const currentUser = users.find(
-      (item) => String(item.id) === String(user.id)
+      (item) => String(item.id) === String(user.id),
     );
 
     if (!currentUser) {
@@ -25,15 +40,24 @@ async function loadProfile() {
     const emailInput = document.getElementById("email");
     const phoneInput = document.getElementById("phone");
     const profileForm = document.getElementById("profile-form");
+    const submitButton = profileForm.querySelector('button[type="submit"]');
 
-    nameInput.value = currentUser.name ?? "";
-    documentInput.value = currentUser.document ?? "";
-    birthDateInput.value = currentUser.birthDate ?? "";
-    emailInput.value = currentUser.email ?? "";
-    phoneInput.value = currentUser.phone ?? "";
+    // Se muestran únicamente los datos personales y de contacto permitidos,
+    // usando el registro de db.json y la sesión como respaldo de nombre/correo.
+    const displayUser = { ...user, ...currentUser };
+
+    nameInput.value = displayUser.name ?? "";
+    documentInput.value = displayUser.document ?? "";
+    birthDateInput.value = displayUser.birthDate ?? "";
+    emailInput.value = displayUser.email ?? "";
+    phoneInput.value = displayUser.phone ?? "";
+
+    documentInput.disabled = true;
 
     profileForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (submitButton?.disabled) return;
 
       try {
         const newEmail = emailInput.value.trim();
@@ -50,12 +74,21 @@ async function loadProfile() {
           return;
         }
 
+        if (submitButton) submitButton.disabled = true;
 
-        const emailExists = users.find(
+        const latestUsers = await getUsers();
+        const freshUser = latestUsers.find(
+          (item) => String(item.id) === String(currentUser.id),
+        );
+
+        if (!freshUser) {
+          throw new Error("No se encontró el usuario autenticado");
+        }
+
+        const emailExists = latestUsers.some(
           (item) =>
-            String(item.email ?? "").trim().toLowerCase() ===
-              newEmail.toLowerCase() &&
-            String(item.id) !== String(currentUser.id)
+            String(item.id) !== String(currentUser.id) &&
+            normalizeEmail(item.email) === normalizeEmail(newEmail),
         );
 
         if (emailExists) {
@@ -69,32 +102,37 @@ async function loadProfile() {
           return;
         }
 
-    
-        const changes = {
+        const updatedUser = await updateUser(currentUser.id, {
+          email: newEmail,
+          phone: newPhone,
+        });
+
+        const mergedUser = {
+          ...freshUser,
+          ...updatedUser,
           email: newEmail,
           phone: newPhone,
         };
 
-        // Actualizar usuario mediante PATCH
-        const updatedUser = await updateUser(
-          currentUser.id,
-          changes
-        );
+        Object.assign(currentUser, mergedUser);
+        Object.assign(user, {
+          ...user,
+          name: mergedUser.name,
+          email: mergedUser.email,
+          role: mergedUser.role,
+        });
 
-     
-        Object.assign(currentUser, updatedUser);
+        emailInput.value = mergedUser.email;
+        phoneInput.value = mergedUser.phone;
 
-        // Actualizar sesión
-        setSession(updatedUser);
+        setSession(mergedUser);
 
-    
         await Swal.fire({
           title: "¡Perfil actualizado!",
           text: "Tus datos de contacto se actualizaron correctamente.",
           icon: "success",
           confirmButtonText: "Continuar",
         });
-
       } catch (error) {
         console.error("Error al actualizar el perfil:", error);
 
@@ -104,9 +142,125 @@ async function loadProfile() {
           icon: "error",
           confirmButtonText: "Entendido",
         });
+      } finally {
+        if (submitButton) submitButton.disabled = false;
       }
     });
 
+    const passwordForm = document.getElementById("password-form");
+    const currentPasswordInput = document.getElementById("currentPassword");
+    const newPasswordInput = document.getElementById("newPassword");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const passwordSubmitButton = passwordForm?.querySelector(
+      'button[type="submit"]',
+    );
+
+    passwordForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (passwordSubmitButton?.disabled) return;
+
+      try {
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          await Swal.fire({
+            title: "Campos obligatorios",
+            text: "Debes completar la contraseña actual, la nueva y su confirmación.",
+            icon: "warning",
+            confirmButtonText: "Entendido",
+          });
+
+          return;
+        }
+
+        if (newPassword.length < 8) {
+          await Swal.fire({
+            title: "Contraseña demasiado corta",
+            text: "La nueva contraseña debe tener al menos 8 caracteres.",
+            icon: "warning",
+            confirmButtonText: "Entendido",
+          });
+
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          await Swal.fire({
+            title: "Las contraseñas no coinciden",
+            text: "La nueva contraseña y su confirmación deben ser iguales.",
+            icon: "warning",
+            confirmButtonText: "Entendido",
+          });
+
+          return;
+        }
+
+        if (passwordSubmitButton) passwordSubmitButton.disabled = true;
+
+        // Se valida la contraseña actual contra el registro más reciente.
+        const latestUsers = await getUsers();
+        const freshUser = latestUsers.find(
+          (item) => String(item.id) === String(currentUser.id),
+        );
+
+        if (!freshUser) {
+          throw new Error("No se encontró el usuario autenticado");
+        }
+
+        if (!passwordMatches(freshUser, currentPassword)) {
+          await Swal.fire({
+            title: "Contraseña actual incorrecta",
+            text: "La contraseña ingresada no coincide con la registrada.",
+            icon: "error",
+            confirmButtonText: "Entendido",
+          });
+
+          currentPasswordInput.value = "";
+          currentPasswordInput.focus();
+          return;
+        }
+
+        const passwordHash = hashPassword(newPassword);
+        const updatedUser = await updateUser(currentUser.id, {
+          passwordHash,
+          password: null,
+        });
+
+        const mergedUser = {
+          ...freshUser,
+          ...updatedUser,
+          password: null,
+          passwordHash,
+        };
+
+        Object.assign(currentUser, mergedUser);
+
+        currentPasswordInput.value = "";
+        newPasswordInput.value = "";
+        confirmPasswordInput.value = "";
+
+        await Swal.fire({
+          title: "¡Contraseña actualizada!",
+          text: "Tu nueva contraseña de acceso se guardó correctamente.",
+          icon: "success",
+          confirmButtonText: "Continuar",
+        });
+      } catch (error) {
+        console.error("Error al actualizar la contraseña:", error);
+
+        await Swal.fire({
+          title: "Error al actualizar",
+          text: "No fue posible cambiar tu contraseña. Inténtalo nuevamente.",
+          icon: "error",
+          confirmButtonText: "Entendido",
+        });
+      } finally {
+        if (passwordSubmitButton) passwordSubmitButton.disabled = false;
+      }
+    });
   } catch (error) {
     console.error("Error al cargar el perfil:", error);
 
