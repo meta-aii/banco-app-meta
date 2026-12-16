@@ -121,6 +121,13 @@ export async function getTransactionsByAccount(accountId) {
   return res.json();
 }
 
+export async function deleteTransaction(transactionId) {
+  const res = await fetch(`${API_URL}/transactions/${transactionId}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("No se pudo eliminar el movimiento");
+}
+
 export async function createTransaction(transaction) {
   const normalizedId = Number(transaction.accountId);
   const accountId = Number.isFinite(normalizedId)

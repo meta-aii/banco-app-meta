@@ -8,7 +8,7 @@ import {
   setButtonBusy,
   showOperationError,
 } from "./operaciones/confirmacion.js";
-import { createOperationReference } from "./operaciones/core.js";
+import { createOperationReference, parsePositiveIntegerAmount } from "./operaciones/core.js";
 import { showOperationReceipt } from "./operaciones/comprobante.js";
 import { executeThirdPartyTransfer } from "./operaciones/transferencia-terceros.js";
 import { executeOwnTransfer } from "./operaciones/transferencia-propias.js";
@@ -165,8 +165,7 @@ function renderAccounts(preferredId = originAccountEl.value) {
 }
 
 function parseAmount() {
-  const amount = Math.round(Number(amountEl.value));
-  return Number.isFinite(amount) && amount > 0 ? amount : NaN;
+  return parsePositiveIntegerAmount(amountEl.value);
 }
 
 function createOperationError(result) {
@@ -322,7 +321,7 @@ async function handleSubmit(event) {
   }
 
   if (!Number.isFinite(amount)) {
-    showError("Ingresa un monto mayor que cero.");
+    showError("Ingresa un monto entero mayor que cero.");
     amountEl.focus();
     return;
   }

@@ -1,10 +1,11 @@
 import {
   createTransaction,
+  deleteTransaction,
   getAccountsByUser,
   updateAccount,
 } from "../api.js";
 import { ensureTransferAllowed } from "../accountStatus.js";
-import { API_URL } from "../config.js";
+import { parsePositiveIntegerAmount } from "./core.js";
 
 const ERROR_MESSAGES = {
   USUARIO_REQUERIDO: "No se pudo identificar al usuario autenticado.",
@@ -14,7 +15,7 @@ const ERROR_MESSAGES = {
   CUENTA_AJENA: "La cuenta destino debe pertenecer al mismo usuario.",
   CUENTA_BLOQUEADA: "Una de las cuentas está bloqueada y no puede operar.",
   CUENTA_INACTIVA: "Ambas cuentas deben estar en estado activo.",
-  MONTO_INVALIDO: "Ingresa un monto mayor que cero.",
+  MONTO_INVALIDO: "Ingresa un monto entero mayor que cero.",
   SALDO_INSUFICIENTE: "El monto supera el saldo disponible de la cuenta origen.",
   ERROR_CARGA_CUENTAS: "No pudimos consultar tus cuentas. Inténtalo nuevamente.",
   ERROR_MULTI_PETICION:
@@ -36,8 +37,7 @@ function normalizeId(value) {
 }
 
 function parseAmount(value) {
-  const amount = Math.round(Number(value));
-  return Number.isFinite(amount) && amount > 0 ? amount : NaN;
+  return parsePositiveIntegerAmount(value);
 }
 
 function createReference() {
@@ -46,13 +46,6 @@ function createReference() {
   }
 
   return `OWN-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-async function deleteTransaction(transactionId) {
-  const res = await fetch(`${API_URL}/transactions/${transactionId}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("No se pudo eliminar el movimiento");
 }
 
 function buildTransaction({

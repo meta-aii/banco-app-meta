@@ -33,3 +33,13 @@ export function createOperationReference(date = new Date()) {
 export function isNetworkError(error) {
   return error instanceof TypeError || error?.name === "TypeError";
 }
+
+export function parsePositiveIntegerAmount(value) {
+  if (typeof value !== "number" && typeof value !== "string") return NaN;
+  if (typeof value === "string" && value.trim() === "") return NaN;
+
+  const amount = Number(value);
+  return Number.isFinite(amount) && Number.isInteger(amount) && amount > 0
+    ? amount
+    : NaN;
+}
