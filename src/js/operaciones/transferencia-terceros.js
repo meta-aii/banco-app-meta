@@ -1,11 +1,12 @@
 import {
   createTransaction,
+  deleteTransaction,
   getAccountByNumber,
   getAccountsByUser,
   updateAccount,
 } from "../api.js";
-import { API_URL } from "../config.js";
 import { isAccountBlocked } from "../accountStatus.js";
+import { parsePositiveIntegerAmount } from "./core.js";
 
 function failure(codigo, mensaje, rollback = false) {
   return { ok: false, codigo, mensaje, rollback };
@@ -32,10 +33,7 @@ async function restoreAccount(accountId, originalBalance) {
 
 async function restoreTransaction(transactionId) {
   try {
-    const res = await fetch(`${API_URL}/transactions/${transactionId}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) throw new Error("No se pudo eliminar el movimiento");
+    await deleteTransaction(transactionId);
     return true;
   } catch (error) {
     console.error("No se pudo revertir el movimiento:", transactionId, error);
@@ -101,7 +99,7 @@ export async function executeThirdPartyTransfer(input, destinationNumber, amount
   const sourceAccountId =
     payload.sourceAccountId ?? payload.sourceAccount?.id ?? payload.originAccountId;
   const requestedUserId = payload.userId ?? payload.user?.id;
-  const normalizedAmount = Math.round(Number(payload.amount));
+  const normalizedAmount = parsePositiveIntegerAmount(payload.amount);
   const destinationNumberValue = String(
     payload.destinationAccountNumber ??
       payload.destinationAccountNumberValue ??
@@ -110,7 +108,7 @@ export async function executeThirdPartyTransfer(input, destinationNumber, amount
   ).replace(/\D/g, "");
 
   if (!Number.isFinite(normalizedAmount) || normalizedAmount <= 0) {
-    return failure("MONTO_INVALIDO", "Ingresa un monto mayor que cero.");
+    return failure("MONTO_INVALIDO", "Ingresa un monto entero mayor que cero.");
   }
 
   if (!destinationNumberValue) {

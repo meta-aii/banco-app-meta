@@ -7,7 +7,7 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat("es-CO", {
 });
 
 const ERROR_MESSAGES = {
-  MONTO_INVALIDO: "El monto ingresado no es válido. Debe ser mayor que cero.",
+  MONTO_INVALIDO: "El monto ingresado no es válido. Debe ser un número entero mayor que cero.",
   OPERACION_INVALIDA: "El tipo de operación no es válido.",
   SALDO_INSUFICIENTE: "El monto supera el saldo disponible de la cuenta.",
   CUENTA_BLOQUEADA:

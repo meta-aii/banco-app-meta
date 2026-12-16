@@ -1,15 +1,18 @@
 import { createTransaction, updateAccount } from "../api.js";
 import { ensureAccountActive } from "../accountStatus.js";
-import { createOperationReference, isNetworkError } from "./core.js";
+import {
+  createOperationReference,
+  isNetworkError,
+  parsePositiveIntegerAmount,
+} from "./core.js";
 
 export function parseDepositWithdrawalAmount(rawAmount) {
-  if (typeof rawAmount === "string" && rawAmount.trim() === "") {
-    throw { codigo: "MONTO_INVALIDO", mensaje: "Ingresa un monto mayor que cero." };
-  }
-
-  const amount = Number(rawAmount);
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw { codigo: "MONTO_INVALIDO", mensaje: "Ingresa un monto mayor que cero." };
+  const amount = parsePositiveIntegerAmount(rawAmount);
+  if (!Number.isFinite(amount)) {
+    throw {
+      codigo: "MONTO_INVALIDO",
+      mensaje: "Ingresa un monto entero mayor que cero.",
+    };
   }
 
   return amount;

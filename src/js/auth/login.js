@@ -32,7 +32,6 @@ async function upgradePasswordIfNeeded(user, password) {
   try {
     const passwordHash = await hashPassword(password);
     await updateUser(user.id, { passwordHash, password: null });
-    console.log("[login] Contraseña migrada al formato seguro.");
   } catch (error) {
     console.warn("[login] No se pudo migrar la contraseña:", error);
   }
@@ -45,13 +44,11 @@ const submitBtn = document.getElementById("continuar");
 
 loginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  console.log("[login] Formulario enviado.");
 
   const documentNumber = documentInput.value.trim();
   const password = passwordInput.value;
 
   if (!documentNumber || !password) {
-    console.log("[login] Validación fallida: faltan campos obligatorios.");
     await Swal.fire({
       icon: "info",
       title: "Campos incompletos",
@@ -64,14 +61,11 @@ loginForm?.addEventListener("submit", async (event) => {
   submitBtn.disabled = true;
 
   try {
-    console.log("[login] Buscando usuario por documento.");
     const user = await findUserByDocument(documentNumber);
-    console.log(`[login] Búsqueda completada. Usuario encontrado: ${Boolean(user)}.`);
 
     const passwordMatches = await verifyUserPassword(user, password);
 
     if (!user || !passwordMatches) {
-      console.log("[login] Inicio de sesión rechazado: credenciales no válidas.");
       await Swal.fire({
         icon: "error",
         title: "Credenciales incorrectas",
@@ -95,7 +89,6 @@ loginForm?.addEventListener("submit", async (event) => {
     };
 
     setSession(sessionData);
-    console.log("[login] Sesión guardada en sessionStorage.");
 
     await Swal.fire({
       icon: "success",
@@ -105,7 +98,6 @@ loginForm?.addEventListener("submit", async (event) => {
       showConfirmButton: false,
     });
 
-    console.log("[login] Inicio de sesión exitoso. Redirigiendo al dashboard.");
     window.location.href = DASHBOARD_URL;
   } catch (error) {
     console.error("Error en login:", error);
@@ -117,6 +109,5 @@ loginForm?.addEventListener("submit", async (event) => {
     });
   } finally {
     submitBtn.disabled = false;
-    console.log("[login] Botón de envío habilitado.");
   }
 });

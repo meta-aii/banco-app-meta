@@ -162,9 +162,9 @@ function buildModal(transaction, account) {
   root.className = "transaction-modal";
   root.dataset.transactionModal = "";
   root.innerHTML = `
-    <div class="transaction-modal__backdrop" data-modal-close></div>
+    <div class="transaction-modal__backdrop animate__animated animate__fadeIn animate__faster" data-modal-close></div>
     <div
-      class="transaction-modal__panel"
+      class="transaction-modal__panel animate__animated animate__zoomIn animate__faster"
       role="dialog"
       aria-modal="true"
       aria-labelledby="transaction-modal-title"
