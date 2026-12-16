@@ -62,6 +62,8 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 ### Autenticación y registro
 
 - Inicio de sesión con **documento** y **contraseña**.
+- Contraseñas protegidas con **PasswordLib**, un algoritmo propio de cuatro bloques que mezcla cada carácter con primos, un módulo de 32 bits y una ronda final de mezcla, implementado desde cero en `src/js/lib/password-hash.js` sin librerías criptográficas externas.
+- Los usuarios creados antes del hash se migran automáticamente al iniciar sesión.
 - Registro de nuevos usuarios con validación de:
   - Campos obligatorios y formato de correo.
   - Fecha de nacimiento no futura y mayoría de edad (18 años).
@@ -148,8 +150,10 @@ app-banco-meta/
 │   │   ├── session.js             # Guard, almacenamiento y cierre de sesión
 │   │   ├── transacciones.js       # Historial, resumen y filtros de movimientos
 │   │   ├── auth/
-│   │   │   ├── login.js           # Inicio de sesión
-│   │   │   └── register.js        # Registro de usuarios
+│   │   │   ├── login.js           # Inicio de sesión y migración de contraseñas
+│   │   │   └── register.js        # Registro de usuarios con hash de contraseña
+│   │   ├── lib/
+│   │   │   └── password-hash.js   # Algoritmo propio PasswordLib
 │   │   ├── components/
 │   │   │   ├── bottom-nav.js      # Navegación inferior/lateral compartida
 │   │   │   └── transaction-row.js # Componente reutilizable de movimiento
@@ -223,11 +227,11 @@ El cliente implementa estos accesos en `src/js/api.js`. La función `deleteAccou
 
 ## Modelo de datos
 
-- **users:** `id`, `name`, `document`, `birthDate`, `email`, `phone`, `password`, `role`, `createdAt`
+- **users:** `id`, `name`, `document`, `birthDate`, `email`, `phone`, `passwordHash`, `role`, `createdAt`
 - **accounts:** `id`, `userId`, `number`, `type` (`savings` | `current`), `balance`, `status` (`active` | `blocked`), `createdAt`
 - **transactions:** `id`, `accountId`, `type` (`deposit` | `withdrawal` | `transfer_in` | `transfer_out`), `amount`, `description`, `targetAccount`, `balanceAfter`, `date`
 
-> Los datos son de demostración y las contraseñas se almacenan en texto plano en `db/db.json`; este proyecto no debe usarse con información real.
+> Los datos son de demostración. Las contraseñas nuevas se almacenan con el hash propio PasswordLib (32 caracteres hexadecimales); los usuarios semilla con contraseña heredada se migran al iniciar sesión. El algoritmo es didáctico y no está auditado para producción, así que este proyecto no debe usarse con información real.
 
 ## Usuarios de prueba
 
