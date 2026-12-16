@@ -38,7 +38,7 @@ El proyecto necesita dos procesos, cada uno en su propia terminal: la API simula
 npm run api
 ```
 
-Queda disponible en `http://localhost:3000`.
+Queda disponible en el puerto `3000`.
 
 **2. Frontend (Vite)**
 
@@ -110,8 +110,7 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 - Confirmación previa con SweetAlert2 antes de ejecutar la operación.
 - Actualización de saldos y registro de movimientos (`deposit`, `withdrawal`, `transfer_in`, `transfer_out`).
 - Redirección al dashboard después de una operación exitosa.
-
-> El módulo de operaciones se encuentra en evolución. Las siguientes iteraciones (PI-18 a PI-21) contemplan la separación modular de la lógica, el manejo robusto de errores multi-petición con rollback y la generación de comprobantes.
+- Manejo de fallos multi-petición mediante compensación y reversión de cambios (ver [Consistencia y manejo de errores](#consistencia-y-manejo-de-errores-con-json-server)).
 
 ### Historial de movimientos
 
@@ -194,15 +193,9 @@ app-banco-meta/
 | Historial | `/src/pages/transacciones.html` | Movimientos, totales y filtros por cuenta |
 | Perfil | `/src/pages/perfil.html` | Información personal y actualización de datos de contacto |
 
-## Configuración de la API
+## Cambiar de backend
 
-La URL del backend se define en `src/js/config.js`:
-
-```js
-export const API_URL = "http://localhost:3000";
-```
-
-Para apuntar a otro backend basta con cambiar esa línea.
+La URL base del backend está definida una sola vez en la línea 2 de `src/js/config.js`, en la constante `API_URL`. Para conectar otro backend, modifica únicamente esa línea; el resto de la aplicación consume las peticiones a través de `src/js/api.js`.
 
 ## Endpoints disponibles
 
@@ -227,6 +220,21 @@ json-server expone automáticamente los recursos de `db/db.json`:
 | `DELETE` | `/transactions/:id` | Elimina un movimiento |
 
 El cliente implementa estos accesos en `src/js/api.js`. La función `deleteAccount` elimina primero los movimientos asociados a la cuenta y después la cuenta.
+
+## Consistencia y manejo de errores con JSON Server
+
+**Limitación:** JSON Server no maneja transacciones atómicas. Una transferencia requiere varias peticiones independientes: `PATCH` para descontar el saldo de la cuenta origen, `PATCH` para acreditar la cuenta destino y `POST` para registrar los movimientos (`transfer_out` y `transfer_in`). Si una petición falla a mitad del proceso, las anteriores ya quedaron guardadas en `db.json`.
+
+**Solución implementada:** las operaciones se ejecutan de forma secuencial y registran el estado de cada paso (`sourceUpdated`/`originUpdated`, `destinationUpdated` y los movimientos creados). Si cualquier petición falla, el cliente ejecuta una **compensación (rollback)** antes de responder:
+
+1. Elimina con `DELETE` los movimientos que alcanzaron a crearse.
+2. Restaura con `PATCH` los saldos originales de las cuentas modificadas.
+3. Devuelve el código `ERROR_MULTI_PETICION` indicando si la reversión fue completada.
+4. La interfaz muestra una alerta SweetAlert2: si la reversión fue exitosa informa que los cambios fueron restaurados; si la compensación también falla informa que se contacte a soporte.
+
+El mismo criterio se aplica a depósitos y retiros: si el `POST` del movimiento falla después de actualizar el saldo, se restaura el saldo original mediante `PATCH`.
+
+**Alcance:** esta compensación no equivale a una transacción ACID real. Si se corta la conexión durante la propia compensación, `db.json` podría quedar inconsistente; por eso los mensajes diferencian el rollback exitoso del fallido. En un backend real conviene reemplazar estas peticiones por un único endpoint transaccional en el servidor.
 
 ## Modelo de datos
 
