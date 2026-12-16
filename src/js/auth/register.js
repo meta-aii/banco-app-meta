@@ -3,6 +3,7 @@ import {
     findUserByDocument,
     createUser
 } from "../api.js";
+import { hashPassword } from "../lib/password-hash.js";
 import Swal from "sweetalert2";
 
 const UserName = document.getElementById("name");
@@ -114,13 +115,15 @@ registerForm.addEventListener("submit", async (event) => {
             return;
         }
 
+        const passwordHash = await hashPassword(password.value);
+
         const nuevoUsuario = {
             name: UserName.value.trim(),
             document: documentoNormalizado,
             birthDate: birthDate.value,
             email: correoNormalizado,
             phone: phone.value.trim(),
-            password: password.value,
+            passwordHash,
             role: "client",
             createdAt: new Date().toISOString()
         };
