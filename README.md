@@ -155,6 +155,7 @@ Vite mostrará en consola la URL local (por defecto `http://localhost:5173`). La
 
 ```text
 app-banco-meta/
+├── .env.example                       # Ejemplo de variables de entorno para Vite
 ├── .github/
 │   └── pull_request_template.md       # Plantilla de Pull Request
 ├── db/
@@ -210,8 +211,10 @@ app-banco-meta/
 ├── package.json                       # Dependencias y scripts
 ├── package-lock.json                  # Versiones exactas de las dependencias
 ├── README.md                          # Documentación del proyecto
+├── render.yaml                        # Configuración del backend en Render
 ├── tailwind.config.js                 # Tema: fuentes y colores de marca
-└── vite.config.js                     # Plugin de Tailwind para Vite
+├── vercel.json                        # Configuración del frontend en Vercel
+└── vite.config.js                     # Plugin de Tailwind y build multipágina
 ```
 
 ## Pantallas y rutas
@@ -230,7 +233,53 @@ app-banco-meta/
 
 ## Cambiar de backend
 
-La URL base del backend está definida una sola vez en la línea 2 de `src/js/config.js`, en la constante `API_URL`. Para conectar otro backend, modifica únicamente esa línea; todas las pantallas consumen las peticiones a través de `src/js/api.js`.
+La URL base del backend está definida una sola vez en `src/js/config.js`:
+
+- En desarrollo se usa `DEFAULT_API_URL` (línea 2), que apunta a `http://localhost:3000`.
+- En producción se toma la variable de entorno `VITE_API_URL`; si no está definida, se usa `DEFAULT_API_URL`.
+- Para conectar otro backend, modifica esa línea o define `VITE_API_URL` en Vercel (sin barra final).
+
+Todas las pantallas consumen las peticiones a través de `src/js/api.js`.
+
+## Despliegue en Render y Vercel
+
+El proyecto se despliega como dos servicios independientes desde el mismo repositorio:
+
+| Servicio | Plataforma | Configuración |
+| --- | --- | --- |
+| Backend JSON Server | Render | `render.yaml` |
+| Frontend Vite | Vercel | `vercel.json` |
+
+### 1. Backend en Render (JSON Server)
+
+1. Sube los cambios a GitHub.
+2. En Render selecciona **New → Blueprint** y conecta el repositorio. Render detecta `render.yaml` y crea el Web Service `bigbank-json-server`.
+3. El blueprint configura:
+   - Runtime: Node `22.12.0`.
+   - Build Command: `npm install --include=dev`.
+   - Start Command: `npx json-server db/db.json --host 0.0.0.0 --port $PORT`.
+   - Health Check Path: `/users`.
+4. Cuando termine el despliegue, copia la URL pública del servicio (por ejemplo `https://bigbank-json-server.onrender.com`) y compruébala abriendo `/users` en el navegador.
+
+Si prefieres crear el servicio manualmente con **New → Web Service**, usa los mismos comandos de build y start.
+
+> **Nota:** en el plan gratuito de Render el servicio puede dormir por inactividad y su sistema de archivos es efímero. Los cambios que la aplicación haga en `db/db.json` se pierden al reiniciar o redesplegar; para una demo académica es suficiente, pero para persistencia real se necesita un disco persistente de Render o una base de datos externa.
+
+### 2. Frontend en Vercel (Vite)
+
+1. En Vercel selecciona **Add New → Project** e importa el repositorio.
+2. Vercel detecta `vercel.json` y usa:
+   - Framework: Vite.
+   - Install Command: `npm install`.
+   - Build Command: `npm run build`.
+   - Output Directory: `dist`.
+3. En **Settings → Environment Variables**, agrega para Production:
+   - `VITE_API_URL` = URL pública del backend en Render, sin barra final.
+4. Haz clic en **Deploy**.
+
+`vite.config.js` incluye las 7 páginas HTML como entradas del build, por lo que se generan `dist/index.html` y `dist/src/pages/*.html` para que la navegación directa a `/src/pages/dashboard.html`, `/src/pages/cuentas.html`, etc. funcione en Vercel.
+
+Si cambias la URL de Render, actualiza `VITE_API_URL` en Vercel y vuelve a desplegar el frontend, ya que las variables de Vite se incrustan durante el build. Para pruebas locales contra un backend desplegado puedes copiar `.env.example` a `.env.local` y completar `VITE_API_URL`.
 
 ## Endpoints disponibles
 
