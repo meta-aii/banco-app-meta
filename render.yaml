@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: bigbank-json-server
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev
+    startCommand: npx json-server db/db.json --host 0.0.0.0 --port $PORT
+    healthCheckPath: /users
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
