@@ -1,8 +1,41 @@
 import Swal from "sweetalert2";
-import { findUserByDocument } from "../api.js";
+import { findUserByDocument, updateUser } from "../api.js";
+import {
+  hashPassword,
+  needsRehash,
+  verifyPassword,
+} from "../lib/password-hash.js";
 import { setSession } from "../session.js";
 
-const DASHBOARD_URL = "/src/pages/dashboard.html"; 
+const DASHBOARD_URL = "/src/pages/dashboard.html";
+
+async function verifyUserPassword(user, password) {
+  if (user?.passwordHash) {
+    return verifyPassword(password, user.passwordHash);
+  }
+
+  // Compatibilidad temporal con usuarios creados antes de implementar el hash.
+  if (typeof user?.password === "string") {
+    return user.password === password;
+  }
+
+  return false;
+}
+
+async function upgradePasswordIfNeeded(user, password) {
+  const usesLegacyPassword =
+    !user?.passwordHash && typeof user?.password === "string";
+  const hashIsOutdated = user?.passwordHash && needsRehash(user.passwordHash);
+
+  if (!usesLegacyPassword && !hashIsOutdated) return;
+
+  try {
+    const passwordHash = await hashPassword(password);
+    await updateUser(user.id, { passwordHash, password: null });
+  } catch (error) {
+    console.warn("[login] No se pudo migrar la contraseña:", error);
+  }
+}
 
 const loginForm = document.getElementById("login-form");
 const documentInput = document.getElementById("document");
@@ -11,13 +44,11 @@ const submitBtn = document.getElementById("continuar");
 
 loginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  console.log("[login] Formulario enviado.");
 
   const documentNumber = documentInput.value.trim();
   const password = passwordInput.value;
 
   if (!documentNumber || !password) {
-    console.log("[login] Validación fallida: faltan campos obligatorios.");
     await Swal.fire({
       icon: "info",
       title: "Campos incompletos",
@@ -30,12 +61,11 @@ loginForm?.addEventListener("submit", async (event) => {
   submitBtn.disabled = true;
 
   try {
-    console.log("[login] Buscando usuario por documento.");
     const user = await findUserByDocument(documentNumber);
-    console.log(`[login] Búsqueda completada. Usuario encontrado: ${Boolean(user)}.`);
 
-    if (!user || String(user.password) !== String(password)) {
-      console.log("[login] Inicio de sesión rechazado: credenciales no válidas.");
+    const passwordMatches = await verifyUserPassword(user, password);
+
+    if (!user || !passwordMatches) {
       await Swal.fire({
         icon: "error",
         title: "Credenciales incorrectas",
@@ -47,6 +77,8 @@ loginForm?.addEventListener("submit", async (event) => {
       return;
     }
 
+    await upgradePasswordIfNeeded(user, password);
+
     const sessionData = {
       id: user.id,
       name: user.name ?? "",
@@ -57,7 +89,6 @@ loginForm?.addEventListener("submit", async (event) => {
     };
 
     setSession(sessionData);
-    console.log("[login] Sesión guardada en sessionStorage.");
 
     await Swal.fire({
       icon: "success",
@@ -67,7 +98,6 @@ loginForm?.addEventListener("submit", async (event) => {
       showConfirmButton: false,
     });
 
-    console.log("[login] Inicio de sesión exitoso. Redirigiendo al dashboard.");
     window.location.href = DASHBOARD_URL;
   } catch (error) {
     console.error("Error en login:", error);
@@ -79,6 +109,5 @@ loginForm?.addEventListener("submit", async (event) => {
     });
   } finally {
     submitBtn.disabled = false;
-    console.log("[login] Botón de envío habilitado.");
   }
 });

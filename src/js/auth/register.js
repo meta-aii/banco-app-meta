@@ -3,6 +3,8 @@ import {
     findUserByDocument,
     createUser
 } from "../api.js";
+import { hashPassword } from "../lib/password-hash.js";
+import { calculateAge, parseDateOnly, startOfDay } from "../lib/age.js";
 import Swal from "sweetalert2";
 
 const UserName = document.getElementById("name");
@@ -40,10 +42,19 @@ registerForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const fechaActual = new Date();
-    fechaActual.setHours(0, 0, 0, 0);
+    const fechaActual = startOfDay(new Date());
+    const fechaNacimiento = parseDateOnly(birthDate.value);
 
-    const fechaNacimiento = new Date(birthDate.value + "T00:00:00");
+    if (!fechaNacimiento) {
+        Swal.fire({
+            title: "Fecha inválida",
+            text: "Ingresa una fecha de nacimiento válida.",
+            icon: "error",
+            confirmButtonText: "Entendido"
+        });
+
+        return;
+    }
 
     if (fechaNacimiento > fechaActual) {
         Swal.fire({
@@ -56,21 +67,7 @@ registerForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const añoActual = fechaActual.getFullYear();
-    const mesActual = fechaActual.getMonth();
-    const diaActual = fechaActual.getDate();
-
-    const añoNacimiento = fechaNacimiento.getFullYear();
-    const mesNacimiento = fechaNacimiento.getMonth();
-    const diaNacimiento = fechaNacimiento.getDate();
-
-    let edad = añoActual - añoNacimiento;
-
-    if (
-        mesActual < mesNacimiento ||(mesActual === mesNacimiento && diaActual < diaNacimiento)
-    ) {
-        edad--;
-    }
+    const edad = calculateAge(fechaNacimiento, fechaActual);
 
         if (edad < 18) {
         Swal.fire({
@@ -114,13 +111,15 @@ registerForm.addEventListener("submit", async (event) => {
             return;
         }
 
+        const passwordHash = await hashPassword(password.value);
+
         const nuevoUsuario = {
             name: UserName.value.trim(),
             document: documentoNormalizado,
             birthDate: birthDate.value,
             email: correoNormalizado,
             phone: phone.value.trim(),
-            password: password.value,
+            passwordHash,
             role: "client",
             createdAt: new Date().toISOString()
         };
